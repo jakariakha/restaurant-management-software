@@ -12,8 +12,7 @@ import MainLayout from "./Layouts/MainLayout";
 const formItems = [
     { id: 1, label: 'Email', name: 'email', type: '', placeholder: 'Enter your email', icon: <MdOutlineMail /> },
     { id: 2, label: 'Password', name: 'password', type: 'password', placeholder: 'Enter your password', icon: <LuLock /> },
-
-]
+];
 
 export default function Login() {  
     const { data, setData, post, processing, errors, setError, reset } = useForm({

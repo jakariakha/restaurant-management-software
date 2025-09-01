@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\App;
 use App\Exceptions\ExceptionRegistrar;
 use Illuminate\Foundation\Application;
+use App\Http\Middleware\CheckInstallation;
 use App\Http\Middleware\HandleInertiaRequests;
 use Symfony\Component\HttpFoundation\Response;
 use Spatie\Permission\Middleware\RoleMiddleware;
@@ -21,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             HandleInertiaRequests::class,
         ]);
+
+        $middleware->prepend([
+            CheckInstallation::class,
+        ]);
+
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,

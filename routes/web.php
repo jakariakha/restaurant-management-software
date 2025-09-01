@@ -11,6 +11,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\InstallController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
@@ -18,6 +19,11 @@ use App\Http\Controllers\DashboardController;
 Route::get('/', function () {
     return inertia('App');
 });
+
+// Installation Routes
+Route::get('/install', [InstallController::class, 'index'])->name('install');
+Route::post('/install', [InstallController::class, 'store'])->name('install.store');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'create'])->name('login');
     Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login')->name('login.store');
