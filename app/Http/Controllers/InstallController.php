@@ -80,6 +80,8 @@ class InstallController extends Controller
         // Lock installer
         File::put(storage_path('installed'), now());
 
+        return redirect('/login')->with('success', 'Application installed successfully!');
+        
         } catch (ValidationException $e) {
             return back()->withErrors($e->errors())->withInput();
         } catch (Exception $e) {
