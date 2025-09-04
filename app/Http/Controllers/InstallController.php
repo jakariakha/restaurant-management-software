@@ -35,27 +35,49 @@ class InstallController extends Controller
                 'db_user' => 'required|string',
                 'db_pass' => 'nullable|string',
             ]);
-
-            // Create .env if missing
-            if (!file_exists(base_path('.env'))) {
-                copy(base_path('.env.example'), base_path('.env'));
-            }
-
             
-        // Write .env
-        $envContent = "
-        APP_NAME={$request->app_name}
-        APP_ENV=production
-        APP_KEY=
-        DB_CONNECTION=mysql
-        DB_HOST={$request->db_host}
-        DB_PORT=3306
-        DB_DATABASE={$request->db_name}
-        DB_USERNAME={$request->db_user}
-        DB_PASSWORD={$request->db_pass}
-        ";
+        $envPath = base_path('.env');
 
-        File::put(base_path('.env'), $envContent);
+        // Read existing .env or create if missing
+        $envLines = file_exists($envPath)
+            ? file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)
+            : [];
+
+        // Installer values to update
+        $installerData = [
+            'APP_NAME' => $request->app_name,
+            'APP_KEY' => 'base64:' . base64_encode(random_bytes(32)),
+            'APP_DEBUG' => 'false',
+            'APP_URL' => $request->app_url,
+            'DB_CONNECTION' => 'mysql',
+            'DB_HOST' => $request->db_host,
+            'DB_PORT' => '3306',
+            'DB_DATABASE' => $request->db_name,
+            'DB_USERNAME' => $request->db_user,
+            'DB_PASSWORD' => $request->db_pass,
+        ];
+
+        // Update existing keys or append new ones
+        foreach ($installerData as $key => $value) {
+            $found = false;
+            foreach ($envLines as $index => $line) {
+                if (str_starts_with($line, $key . '=')) {
+                    if ($key === 'APP_NAME') {
+                        // Wrap APP_NAME value in quotes if it contains spaces
+                        $value = '"' . str_replace('"', '\"', $value) . '"';
+                    }
+                    $envLines[$index] = "{$key}={$value}";
+                    $found = true;
+                    break;
+                }
+            }
+            if (!$found) {
+                $envLines[] = "{$key}={$value}";
+            }
+        }
+
+        // Write back to .env
+        file_put_contents($envPath, implode("\n", $envLines) . "\n");
 
         // Generate app key
         Artisan::call('key:generate');
@@ -107,8 +129,9 @@ class InstallController extends Controller
         // Assign role to user
         $adminUser->assignRole($adminRole);
 
+        Log::info('Admin user created with email: ' . $request->admin_email);
         // Lock installer
-        File::put(storage_path('installed'), now());
+        file_put_contents(storage_path('installed'), date('Y-m-d H:i:s'));
 
         return redirect('/login')->with('success', 'Application installed successfully!');
         
