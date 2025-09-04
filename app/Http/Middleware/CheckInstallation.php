@@ -16,7 +16,10 @@ class CheckInstallation
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (File::exists(storage_path('installed'))) {
+        if (File::exists(storage_path('app/installed.lock'))) {
+            if ($request->is('install') || $request->is('install/*')) {
+                return redirect('/login')->with('error', 'Application already installed.');
+            }
             return $next($request);
         }
 

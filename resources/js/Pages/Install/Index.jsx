@@ -1,31 +1,25 @@
-import { use, useEffect } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useEffect } from 'react';
+import { useForm, usePage } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
+import toast from 'react-hot-toast';
 
 const formItems = [
-    { id: 0, label: 'App Name', name: 'app_name', type: 'text', placeholder: 'Enter application name' },
-    { id: 1, label: 'Admin Name', name: 'admin_name', type: 'text', placeholder: 'Enter admin name' },
-    { id: 2, label: 'Admin Email', name: 'admin_email', type: 'email', placeholder: 'Enter admin email' },
-    { id: 3, label: 'Admin Mobile Number', name: 'admin_mobile', type: 'text', placeholder: 'Enter admin mobile number' },
-    { id: 4, label: 'Admin Address', name: 'admin_address', type: 'text', placeholder: 'Enter admin address' },
-    { id: 5, label: 'Admin Password', name: 'admin_password', type: 'password', placeholder: 'Enter admin password' },
-    { id: 6, label: 'Database Host', name: 'db_host', type: 'text', placeholder: 'Enter database host' },
-    { id: 7, label: 'Database Name', name: 'db_name', type: 'text', placeholder: 'Enter database name' },
-    { id: 8, label: 'Database User', name: 'db_user', type: 'text', placeholder: 'Enter database user' },
-    { id: 9, label: 'Database Password', name: 'db_pass', type: 'password', placeholder: 'Enter database password' },
-];
+    { label: 'Admin Name', name: 'name', placeholder: 'Enter admin name' },
+    { label: 'Admin Email', name: 'email', type: 'email', placeholder: 'Enter admin email' },
+    { label: 'Admin Mobile Number', name: 'mobile', placeholder: 'Enter admin mobile number' },
+    { label: 'Admin Address', name: 'address', placeholder: 'Enter admin address' },
+    { label: 'Password (min 8 characters)', name: 'password', type: 'password', placeholder: 'Enter password' },
+    { label: 'Confirm Password', name: 'password_confirmation', type: 'password', placeholder: 'Confirm password' },
+]
 
 export default function Index() {
-    const { data, setData, post, processing, errors } = useForm({
-        app_name: '',
-        admin_name: '',
-        admin_mobile: '',
-        admin_address: '',
-        admin_email: '',
-        admin_password: '',
-        db_host: '127.0.0.1',
-        db_name: '',
-        db_user: '',
-        db_pass: '',
+    const { data, setData, post, processing } = useForm({
+        name: '',
+        email: '',
+        mobile: '',
+        address: '',
+        password: '',
+        password_confirmation: ''
     });
 
     const handleSubmit = (e) => {
@@ -33,12 +27,24 @@ export default function Index() {
         post('/install');
     };
 
+    const { flash } = usePage().props;
+    console.log(flash)
     // Set the page title
     useEffect(() => {
         document.title = "Install Application";
-    }, []);
 
-    const isDisabled = data.admin_email.trim() === '' || data.admin_password.trim() === '' || data.db_host.trim() === '' || data.db_name.trim() === '' || data.db_user.trim() === '' || data.db_pass.trim() === '';
+        if (flash.success) {
+            toast.success(flash.success);
+            router.reload({ only: ['flash'] }); // Reload the page to reflect changes
+        }
+
+        if (flash.error) {
+            toast.error(flash.error);
+            router.reload({ only: ['flash'] }); // Reload the page to reflect changes
+        }
+    }, [flash]);
+
+    const isDisabled = data.name.trim() === '' || data.email.trim() === '' || data.mobile.trim() === '' || data.address.trim() === '' || data.password.length < 8 || data.password !== data.password_confirmation;
 
     return (
         <div className="min-h-screen p-8 flex items-center justify-center bg-gray-50">
@@ -47,26 +53,23 @@ export default function Index() {
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                         {formItems.map((field) => (
-                        <div key={field.id}>
-                            <label htmlFor={field.name} className="block text-sm font-medium text-gray-700 mb-1">
-                                {field.label}
-                            </label>
-                            <input
-                                type={field.type}
-                                name={field.name}
-                                id={field.name}
-                                placeholder={field.placeholder}
-                                value={data[field.name]}
-                                onChange={(e) => setData(field.name, e.target.value)}
-                                className="w-full px-3 py-3 border border-gray-300 bg-gray-50 rounded-md"
-                            />
-                            {errors[field.name] && <p className="text-red-500 text-sm mt-1">{errors[field.name]}</p>}
-                        </div>
-                    ))}
+                        {formItems.map((field, index) => (
+                            <div key={index}>
+                                <label htmlFor={field.name} className="block text-sm font-medium text-gray-700 mb-1">
+                                    {field.label}
+                                </label>
+                                <input
+                                    type={field.type}
+                                    name={field.name}
+                                    placeholder={field.placeholder}
+                                    value={data[field.name]}
+                                    onChange={(e) => setData(field.name, e.target.value)}
+                                    className="w-full px-3 py-3 border border-gray-300 bg-gray-50 rounded-md"
+                                />
+                            </div>
+                        ))}
                     </div>
-                   
-                   
+
                     {/* Submit Button */}
                     <div>
                         <button
