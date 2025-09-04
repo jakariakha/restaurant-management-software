@@ -51,25 +51,25 @@ class InstallController extends Controller
                 return redirect()->back()->with('error', 'schema.sql file not found.');
             }
 
-             $sql = File::get($sqlFile);
-            DB::unprepared($sql); // Execute all CREATE TABLE etc.
+            $sql = File::get($sqlFile);
+            DB::unprepared($sql);
 
             // Create roles
             $adminRole = Role::create(['name' => 'super_admin']);
 
-            // ---- ITEM PERMISSIONS ----
+            //ITEM PERMISSIONS
             Permission::create(['name' => 'create_item']);
             Permission::create(['name' => 'view_item']);
             Permission::create(['name' => 'update_item']);
             Permission::create(['name' => 'delete_item']);
 
-            // ---- ORDER PERMISSIONS ----
+            //ORDER PERMISSIONS
             Permission::create(['name' => 'create_order']);
             Permission::create(['name' => 'view_order']);
             Permission::create(['name' => 'update_order']);
             Permission::create(['name' => 'delete_order']);
 
-            // ---- STAFF PERMISSIONS ----
+            //STAFF PERMISSIONS
             Permission::create(['name' => 'create_staff']);
             Permission::create(['name' => 'view_staff']);
             Permission::create(['name' => 'update_staff']);
