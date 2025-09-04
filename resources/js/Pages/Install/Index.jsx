@@ -4,11 +4,11 @@ import { router } from '@inertiajs/react';
 import toast from 'react-hot-toast';
 
 const formItems = [
-    { label: 'Admin Name', name: 'name', placeholder: 'Enter admin name' },
-    { label: 'Admin Email', name: 'email', type: 'email', placeholder: 'Enter admin email' },
-    { label: 'Admin Mobile Number', name: 'mobile', placeholder: 'Enter admin mobile number' },
-    { label: 'Admin Address', name: 'address', placeholder: 'Enter admin address' },
-    { label: 'Password (min 8 characters)', name: 'password', type: 'password', placeholder: 'Enter password' },
+    { label: 'Super Admin Name', name: 'name', placeholder: 'Enter super admin name' },
+    { label: 'Super Admin Email', name: 'email', type: 'email', placeholder: 'Enter super admin email' },
+    { label: 'Super Admin Mobile Number', name: 'mobile', placeholder: 'Enter super admin mobile number' },
+    { label: 'Super Admin Address', name: 'address', placeholder: 'Enter super admin address' },
+    { label: 'Password', name: 'password', type: 'password', placeholder: 'Enter password (min 8 characters)' },
     { label: 'Confirm Password', name: 'password_confirmation', type: 'password', placeholder: 'Confirm password' },
 ]
 
@@ -48,7 +48,7 @@ export default function Index() {
 
     return (
         <div className="min-h-screen p-8 flex items-center justify-center bg-gray-50">
-            <div className="w-full max-w-xl bg-white p-8 rounded-lg shadow-lg">
+            <div className="w-full max-w-2xl bg-white p-8 rounded-lg shadow-lg">
                 <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">Install Application</h2>
 
                 <form onSubmit={handleSubmit} className="space-y-4">

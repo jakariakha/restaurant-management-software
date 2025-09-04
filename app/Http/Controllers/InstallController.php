@@ -55,7 +55,9 @@ class InstallController extends Controller
             DB::unprepared($sql);
 
             // Create roles
-            $adminRole = Role::create(['name' => 'super_admin']);
+            $superAdminRole = Role::create(['name' => 'super_admin']);
+            $adminRole = Role::create(['name' => 'admin']);
+            $staffRole = Role::create(['name' => 'staff']);
 
             //ITEM PERMISSIONS
             Permission::create(['name' => 'create_item']);
@@ -76,10 +78,10 @@ class InstallController extends Controller
             Permission::create(['name' => 'delete_staff']);
 
             // Assign permissions to roles
-            $adminRole->givePermissionTo(Permission::all());
+            $superAdminRole->givePermissionTo(Permission::all());
 
             // Create a default admin user
-            $adminUser = User::create([
+            $superAdminUser = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
                 'mobile_number' => $request->mobile,
@@ -88,7 +90,7 @@ class InstallController extends Controller
             ]);
 
             // Assign role to user
-            $adminUser->assignRole($adminRole);
+            $superAdminUser->assignRole($superAdminRole);
 
             // Lock the installer
             File::put(storage_path('app/installed.lock'), now());
