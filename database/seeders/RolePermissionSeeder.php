@@ -17,8 +17,6 @@ class RolePermissionSeeder extends Seeder
     {
         // Create roles
         $adminRole = Role::create(['name' => 'super_admin']);
-        $managerRole = Role::create(['name' => 'admin']);
-        $staffRole = Role::create(['name' => 'staff']);
 
         // ---- ITEM PERMISSIONS ----
         Permission::create(['name' => 'create_item']);
@@ -39,7 +37,7 @@ class RolePermissionSeeder extends Seeder
         Permission::create(['name' => 'delete_staff']);
 
         // Assign permissions to roles
-        $adminRole->givePermissionTo(Permission::all()); // admin gets all permissions
+        $adminRole->givePermissionTo(Permission::all());
 
          // 4. Create a default admin user (optional)
         $adminUser = User::create([

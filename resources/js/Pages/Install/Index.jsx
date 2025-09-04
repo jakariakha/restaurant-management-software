@@ -1,3 +1,4 @@
+import { use, useEffect } from 'react';
 import { useForm } from '@inertiajs/react';
 
 const formItems = [
@@ -31,6 +32,11 @@ export default function Index() {
         e.preventDefault();
         post('/install');
     };
+
+    // Set the page title
+    useEffect(() => {
+        document.title = "Install Application";
+    }, []);
 
     const isDisabled = data.admin_email.trim() === '' || data.admin_password.trim() === '' || data.db_host.trim() === '' || data.db_name.trim() === '' || data.db_user.trim() === '' || data.db_pass.trim() === '';
 
