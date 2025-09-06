@@ -16,10 +16,16 @@ class UserController extends Controller
     public function index()
     {
         try {
+            $user = auth()->user();
             // Fetch users with their roles and permissions
             $users = User::with(['roles', 'permissions'])
                 ->whereHas('roles', function ($query) {
                     $query->whereIn('name', ['admin', 'staff']); 
+                })
+                ->when($user->hasRole('admin'), function ($query) use ($user) {
+                    $query->whereHas('roles', function ($q) {
+                        $q->where('name', 'staff');
+                    });
                 })
                 ->paginate(10);
             

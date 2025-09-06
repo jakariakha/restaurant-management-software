@@ -67,8 +67,7 @@ class ReportController extends Controller
             ->whereBetween('created_at', [$startDate, $endDate])
             ->whereIn('payment_method', ['bkash', 'nagad', 'rocket'])
             ->sum('total');
-        
-
+            
         $salesData = [
             'totalSales' => $totalSales,
             'totalProfit' => $totalProfit,

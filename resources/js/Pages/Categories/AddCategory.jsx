@@ -51,7 +51,7 @@ export default function AddCategory() {
 
                     ))}
                     <div className="flex justify-center space-x-5">
-                        <Link href={'/categories'} className="flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400">Cancel</Link>
+                        <Link href="/categories" className="flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400">Cancel</Link>
                         <button type="submit" disabled={processing || isDisabled} className="mt-4 p-3 w-64 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 py-3 rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium disabled:opacity-50">Add</button>
                     </div>
                 </form>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { router } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import toast from "react-hot-toast";
 
 import MainLayout from "../Layouts/MainLayout";
@@ -200,12 +200,11 @@ export default function AddUser() {
 
                     {/* Action Buttons */}
                     <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
-                        <button
-                            type="button"
+                        <Link href="/users"
                             className="px-8 py-3 text-gray-700 bg-gray-200 hover:bg-gray-300 rounded-md transition-colors duration-200 font-medium"
                         >
                             Cancel
-                        </button>
+                        </Link>
                         <button
                             type="submit"
                             disabled={processing || isDisabled}

@@ -5,6 +5,8 @@ import { TbCoinTaka, TbCash } from "react-icons/tb";
 import { LuReceiptText } from "react-icons/lu";
 import { GoPackage } from "react-icons/go";
 import { IoWalletOutline } from "react-icons/io5";
+import jsPDF from "jspdf";
+import autoTable from 'jspdf-autotable';
 
 import MainLayout from "../Layouts/MainLayout";
 
@@ -78,6 +80,44 @@ export default function SalesReport({ salesData }) {
 
     const isDisabled = !startDate || !endDate;
 
+        // Generate PDF
+const generatePdf = () => {
+    const doc = new jsPDF();
+
+    // Title & Date Range
+    doc.setFontSize(16);
+    doc.text("Sales Report", 14, 20);
+    doc.setFontSize(12);
+    doc.text(`Date Range: ${startDate || "N/A"} - ${endDate || "N/A"}`, 14, 28);
+
+    // Summary BEFORE table
+    doc.text(`Total Sales: ${salesData.totalSales}`, 14, 38);
+    doc.text(`Total Profit: ${salesData.totalProfit}`, 14, 44);
+    doc.text(`Total Orders: ${salesData.totalOrders}`, 14, 50);
+    doc.text(`Total Items Sold: ${salesData.totalItemsSold}`, 14, 56);
+
+    // Table
+    const tableColumn = ["Item Name", "Quantity Sold", "Total", "Profit"];
+    const tableRows = salesData.itemsSold.data.map(item => [
+        item.name,
+        item.total_quantity_per_item,
+        item.total_per_item,
+        item.profit_per_item,
+    ]);
+
+    autoTable(doc, {
+        startY: 65, // leave space for summary above
+        head: [tableColumn],
+        body: tableRows,
+        theme: "grid",
+        headStyles: { fillColor: [33, 150, 243] },
+        alternateRowStyles: { fillColor: [240, 240, 240] },
+    });
+
+    doc.save(`Sales_Report_${startDate || "all"}_to_${endDate || "all"}.pdf`);
+};
+
+
     return (
         <>
             {/* Date Range Filter */}
@@ -110,12 +150,21 @@ export default function SalesReport({ salesData }) {
                     <button
                         onClick={applyDateRange}
                         disabled={isApplying || isDisabled}
-                        className="mt-2 sm:mt-0 px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 disabled:bg-indigo-300 transition duration-150"
+                        className="mt-2 sm:mt-0 px-4 py-2 bg-indigo-400 text-white font-medium rounded-lg hover:bg-indigo-400 disabled:bg-indigo-300 transition duration-150"
                     >
                         {isApplying ? "Applying..." : "Apply"}
                     </button>
+                    {/* Generate PDF Button */}
+                    <button
+                        onClick={generatePdf}
+                        disabled={salesData.itemsSold.data.length === 0}
+                        className="mt-2 sm:mt-0 px-4 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 disabled:bg-green-300 transition duration-150"
+                    >
+                        Generate PDF
+                    </button>
                 </div>
             </div>
+
 
 
             {/* Stats Cards */}

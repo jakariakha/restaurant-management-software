@@ -10,19 +10,19 @@ export default function Dashboard({ items }) {
     const stats = [
         {
             title: "Today's Sales",
-            value: `৳${items.totalSales ?? 0}`,
+            value: `৳${items.todaysSales ?? 0}`,
             icon: <BiSolidBarChartAlt2 className="w-6 h-6 text-blue-600" />,
             bg: "bg-blue-100",
         },
         {
             title: "Today's Profit",
-            value: `৳${items.totalProfit ?? 0}`,
+            value: `৳${items.todaysProfit ?? 0}`,
             icon: <TbCoinTaka className="w-6 h-6 text-blue-600" />,
             bg: "bg-blue-100",
         },
         {
             title: "Today's Orders",
-            value: items.totalOrders ?? 0,
+            value: items.todaysOrders ?? 0,
             icon: <LuReceiptText className="w-6 h-6 text-blue-600" />,
             bg: "bg-blue-100",
         },

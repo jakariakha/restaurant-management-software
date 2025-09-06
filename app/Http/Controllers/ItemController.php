@@ -69,7 +69,6 @@ class ItemController extends Controller
             // Handle image upload if provided
             if ($request->hasFile('image')) {
                 $imagePath = $request->file('image')->store('images/items', 'public');
-                Log::info('Image uploaded:', ['path' => $imagePath]);
                 $itemData['image'] = $imagePath;
             } else {
                 $itemData['image'] = null;

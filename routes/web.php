@@ -8,6 +8,7 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HistoryController;
@@ -17,7 +18,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 
 Route::get('/', function () {
-    return inertia('App');
+    return redirect()->route('login');
 });
 
 // Installation Routes
@@ -30,7 +31,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::middleware('permission:create_order')->get('/home', [HomeController::class, 'index'])->name('home');
+    Route::middleware('permission:view_order')->get('/home', [HomeController::class, 'index'])->name('home');
 
     Route::middleware('role:super_admin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -67,14 +68,14 @@ Route::middleware('auth')->group(function () {
         Route::get('reports/sales', [ReportController::class, 'sales'])->name('index.sales');
         Route::get('reports/expenses', [ReportController::class, 'expenses'])->name('index.expenses');
 
-        // User Routes
-        Route::get('/users', [UserController::class, 'index'])->name('users.index');
-        Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
-        Route::post('/users', [UserController::class, 'store'])->name('users.store');
-        Route::get('/users/{id}/edit', [UserController::class, 'edit'])->name('users.edit');
-        Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
-        Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
-        
+        //Member Routes
+        Route::get('/members', [MemberController::class, 'index'])->name('members.index');
+        Route::get('/members/create', [MemberController::class, 'create'])->name('members.create');
+        Route::post('/members', [MemberController::class, 'store'])->name('members.store');
+        Route::get('/members/{id}/edit', [MemberController::class, 'edit'])->name('members.edit');
+        Route::put('/members/{id}', [MemberController::class, 'update'])->name('members.update');
+        Route::delete('/members/{id}', [MemberController::class, 'destroy'])->name('members.destroy');
+
         // Settings Routes
         Route::prefix('settings')->group(function () {
             Route::get('/', [SettingController::class, 'settings'])->name('settings');
@@ -82,6 +83,17 @@ Route::middleware('auth')->group(function () {
             Route::put('/password', [SettingController::class, 'updatePassword'])->name('password.update');
         });
     });
+
+     // User Routes
+    Route::middleware('permission:view_staff')->group(function () {
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::get('/users/{id}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
+    });
+
     // Item Routes
     Route::middleware('permission:view_item')
         ->get('/items', [ItemController::class, 'index'])
@@ -111,6 +123,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
     });
     Route::middleware('permission:delete_order')->delete('/orders/{id}', [OrderController::class, 'destroy'])->name('orders.destroy');
+
+    Route::get('/orders/{id}/receipt', [OrderController::class, 'orderReceipt'])->name('orders.receipt');
 
     // Logout Route
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

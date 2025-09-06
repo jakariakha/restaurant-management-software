@@ -262,4 +262,22 @@ class OrderController extends Controller
         }
     
     }
+
+    // print receipt
+    public function orderReceipt($id)
+    {
+        try {
+             $order = Order::with([
+                'orderItems:id,order_id,item_id,quantity,selling_price,total',
+                'orderItems.item:id,name'
+                ])->findOrFail($id);
+
+            return inertia('Orders/OrderReceipt', [
+                'order' => $order
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Order Print Receipt Error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'An unexpected error occurred while printing the receipt.');
+        }
+    }
 }

@@ -26,15 +26,16 @@ export default function Login() {
     const handleSubmit = (e) => {
         e.preventDefault();
         post('/login', {
-             onError: (status) => {
-        if (status === 429) {
-            toast.error('Too many login attempts. Please try again later.');
-        }
-    }
+            onError: (status) => {
+                if (status === 429) {
+                    toast.error('Too many login attempts. Please try again later.');
+                }
+            }
         });
     }
 
       useEffect(() => {
+        document.title = "Login";
         if (errors.email) {
             toast.error(errors.email);
             setError('email', null);

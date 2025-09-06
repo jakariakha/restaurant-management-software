@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { router } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import toast from "react-hot-toast";
 
 import MainLayout from "../Layouts/MainLayout";
@@ -127,8 +127,8 @@ export default function EditUser({ user }) {
         <div className="min-h-screen p-5 flex items-center ">
             <div className="p-8 w-full max-w-2xl mx-auto border border-gray-200 bg-white shadow-md rounded-lg">
                 <div className="flex flex-col items-center mb-6">
-                    <h1 className="text-2xl font-bold text-gray-800">Add User</h1>
-                    <p className="font-light text-gray-500">Create a new user</p>
+                    <h1 className="text-2xl font-bold text-gray-800">Edit User</h1>
+                    <p className="font-light text-gray-500">Edit the user information</p>
                 </div>
 
                 <div className="mb-2 text-lg font-semibold text-gray-800">
@@ -223,12 +223,11 @@ export default function EditUser({ user }) {
 
                     {/* Action Buttons */}
                     <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
-                        <button
-                            type="button"
+                        <Link href="/users"
                             className="px-8 py-3 text-gray-700 bg-gray-200 hover:bg-gray-300 rounded-md transition-colors duration-200 font-medium"
                         >
                             Cancel
-                        </button>
+                        </Link>
                         <button
                             type="submit"
                             disabled={processing || isDisabled}

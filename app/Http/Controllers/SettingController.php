@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -55,17 +56,11 @@ class SettingController extends Controller
     {
         try {
             $data = $request->validate([
-                'current_password' => ['required', 'string'],
-                'new_password' => ['required', 'string', 'min:8', 'confirmed'],
+                'password' => ['required', 'string', 'min:8', 'confirmed'],
             ]);
 
-            // Check if the current password is correct
-            if (!Hash::check($data['current_password'], $request->user()->password)) {
-                return redirect()->back()->with('error', 'Current password is incorrect.');
-            }
-
             // Update the user's password
-            $request->user()->update(['password' => Hash::make($data['new_password'])]);
+            $request->user()->update(['password' => Hash::make($data['password'])]);
 
             return redirect()->back()->with('success', 'Password updated successfully.');
         } catch (ValidationException $e) {

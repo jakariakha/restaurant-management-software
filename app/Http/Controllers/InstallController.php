@@ -95,7 +95,7 @@ class InstallController extends Controller
             // Lock the installer
             File::put(storage_path('app/installed.lock'), now());
 
-            return redirect('/login')->with('success', 'Application installed successfully.');
+            return redirect('/login');
         } catch (ValidationException $e) {
             return redirect()->back()->with('error', 'Installation failed: ' . $e->getMessage());
         } catch (Exception $e) {

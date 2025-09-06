@@ -15,7 +15,7 @@ class DashboardController extends Controller
     public function index()
     {
         $today = Carbon::today();
-
+        
         $totalItems = Item::all()->count();
         $inStockItems = Item::where('quantity', '>', 0)->count();
         $lowStockItems = Item::where('quantity', '<=', 5)->count();

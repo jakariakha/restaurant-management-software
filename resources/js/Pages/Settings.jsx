@@ -15,7 +15,6 @@ export default function Settings({ auth }) {
     });
     console.log(profileForm.data)
     const passwordForm = useForm({
-        current_password: '',
         password: '',
         password_confirmation: '',
         _method: 'put', // Ensure the form uses PUT method for updates
@@ -39,7 +38,7 @@ export default function Settings({ auth }) {
         });
     };
 
-    const isDisabledPasswordSubmit = !passwordForm.data.current_password || !passwordForm.data.password || !passwordForm.data.password_confirmation;
+    const isDisabledPasswordSubmit = !passwordForm.data.password || !passwordForm.data.password_confirmation || (passwordForm.data.password !== passwordForm.data.password_confirmation);
 
     return (
         <div className="p-6 bg-gray-50 min-h-screen">
@@ -141,22 +140,6 @@ export default function Settings({ auth }) {
                             <div>
                                 <h2 className="text-xl font-semibold text-gray-900 mb-6">Change Password</h2>
                                 <form onSubmit={submitPassword} className="space-y-6">
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                                            Current Password
-                                        </label>
-                                        <input
-                                            type="password"
-                                            value={passwordForm.data.current_password}
-                                            onChange={e => passwordForm.setData('current_password', e.target.value)}
-                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6B7DFF] focus:border-transparent"
-                                            placeholder="Enter your current password"
-                                        />
-                                        {passwordForm.errors.current_password && (
-                                            <p className="text-red-500 text-sm mt-1">{passwordForm.errors.current_password}</p>
-                                        )}
-                                    </div>
-
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
                                             New Password
