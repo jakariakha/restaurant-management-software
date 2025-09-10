@@ -60,7 +60,7 @@ class OrderController extends Controller
         $staffs = User::role('staff')->get(['id', 'name']);
 
         // Fetch order
-        // $order = Order::select('id', 'staff_id', 'customer_mobile_number', 'payment_method', 'total', 'date')
+        // $order = Order::select('id', 'staff_id', 'mobile_number', 'payment_method', 'total', 'date')
         //         ->with([
         //             'staff:id,name',
         //             'orderItems:id,order_id,item_id,quantity,price,total',
@@ -81,15 +81,19 @@ class OrderController extends Controller
         try {
             $createdBy = auth()->id();
 
+                        Log::info('Order creation validated data: ', $request->all());
+
             // Validate request
             $validatedData = $request->validate([
-                'customer_mobile_number' => 'nullable|string|max:20',
+                'mobile_number' => 'nullable|string|max:20',
                 'staff_id'       => 'required|exists:users,id',
                 'payment_method'  => 'required|string|in:cash,bkash,nagad,rocket,other',
                 'items'          => 'required|array|min:1',
                 'items.*.id'     => 'required|exists:items,id',
                 'items.*.quantity'=> 'required|integer|min:1',
             ]);
+
+
 
             DB::transaction(function () use ($validatedData) {
                 // Preload all item prices to avoid N+1 query
@@ -100,7 +104,7 @@ class OrderController extends Controller
                 $order = Order::create([
                     'created_by'     => auth()->id(),
                     'staff_id'        => $validatedData['staff_id'],
-                    'customer_mobile_number' => $validatedData['customer_mobile_number'],
+                    'mobile_number' => $validatedData['mobile_number'],
                     'payment_method'  => $validatedData['payment_method'],
                     'total'           => 0, // temp, update after items inserted
                 ]);
@@ -138,13 +142,13 @@ class OrderController extends Controller
 
         } catch (ValidationException $e) {
             Log::error('Order Validation Error: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Validation error occurred while creating order.')->withInput();
+            return back()->withErrors(['error' => 'Validation error occurred while creating order.']);
         } catch (QueryException $e) {
             Log::error('Order Database Error: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Database error occurred while creating order.');
+            return back()->withErrors(['error' => 'Database error occurred while creating order.']);
         } catch (\Exception $e) {
             Log::error('Order Creation Error: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'An unexpected error occurred while creating order.');
+            return back()->withErrors(['error' => 'An unexpected error occurred while creating order.']);
 
         }
     }
@@ -152,7 +156,7 @@ class OrderController extends Controller
     // Show a specific order
     public function show($id)
     {
-        $order = Order::with(['orderItems.item:id,name', 'createdBy:id,name', 'staff:id,name'])->findOrFail($id);
+        $order = Order::with(['orderItems.item:id,name', 'orderItems:id,order_id,item_id,quantity,selling_price,total', 'createdBy:id,name', 'staff:id,name'])->findOrFail($id);
 
         return inertia('Orders/OrderDetails', [
             'order' => $order
@@ -162,7 +166,7 @@ class OrderController extends Controller
     // Edit an existing order
     public function edit($id)
     {
-        $order = Order::select('id', 'staff_id', 'customer_mobile_number', 'payment_method', 'total')
+        $order = Order::select('id', 'staff_id', 'mobile_number', 'payment_method', 'total')
                 ->with([
                     'staff:id,name',
                     'orderItems:id,order_id,item_id,quantity,total',
@@ -184,7 +188,7 @@ class OrderController extends Controller
 
             // Validate request
             $validatedData = $request->validate([
-                'customer_mobile' => 'nullable|string|max:20',
+                'mobile_number' => 'nullable|string|max:20',
                 'staff_id'       => 'required|exists:users,id',
                 'payment_method'  => 'required|string|in:cash,bkash,nagad,rocket,other',
                 'items'          => 'required|array|min:1',
@@ -200,7 +204,7 @@ class OrderController extends Controller
                 // Update order details
                 $order->update([
                     'staff_id'        => $validatedData['staff_id'],
-                    'customer_mobile' => $validatedData['customer_mobile'],
+                    'mobile_number'   => $validatedData['mobile_number'],
                     'payment_method'  => $validatedData['payment_method'],
                     'total'           => 0, // temp, update after items inserted
                 ]);

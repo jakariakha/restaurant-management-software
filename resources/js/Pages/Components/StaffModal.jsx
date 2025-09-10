@@ -1,6 +1,7 @@
 import React from "react";
 
-export const StaffModal = ({ isOpen, setIsOpen, onSelect, onConfirm, onCancel, title, staffs, isDisabled }) => {
+export const StaffModal = ({ isOpen, setIsOpen, onSelect, onConfirm, onCancel, title, staffs, order, isDisabled }) => {
+    console.log('StaffModal order:', order);
     if (!isOpen) return null;
     
     return (
@@ -49,7 +50,7 @@ export const StaffModal = ({ isOpen, setIsOpen, onSelect, onConfirm, onCancel, t
                 </div>
 
                 {/* Action buttons */}
-                <div className="flex gap-3">
+                <div className="flex gap-3 mt-15">
                     <button
                         onClick={onCancel || (() => setIsOpen(false))}
                         className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors"

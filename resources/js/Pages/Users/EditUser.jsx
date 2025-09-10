@@ -3,6 +3,7 @@ import { Link, router } from "@inertiajs/react";
 import toast from "react-hot-toast";
 
 import MainLayout from "../Layouts/MainLayout";
+import { UpdateButton } from "../Components/UpdateButton";
 
 const formItems = [
     { id: 1, label: 'Name', name: 'name', type: 'text', placeholder: 'Enter name' },
@@ -224,27 +225,11 @@ export default function EditUser({ user }) {
                     {/* Action Buttons */}
                     <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
                         <Link href="/users"
-                            className="px-8 py-3 text-gray-700 bg-gray-200 hover:bg-gray-300 rounded-md transition-colors duration-200 font-medium"
+                            className="flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400"
                         >
                             Cancel
                         </Link>
-                        <button
-                            type="submit"
-                            disabled={processing || isDisabled}
-                            className={`px-8 py-3 text-white rounded-md font-medium transition-all duration-200 ${processing || isDisabled
-                                    ? 'bg-gray-400 cursor-not-allowed'
-                                    : 'bg-[#7A92FF] hover:bg-[#7A92FF]focus:ring-2 focus:ring-[#7A92FF] focus:ring-offset-2'
-                                }`}
-                        >
-                            {processing ? (
-                                <span className="flex items-center gap-2">
-                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                    Adding...
-                                </span>
-                            ) : (
-                                'Edit User'
-                            )}
-                        </button>
+                        <UpdateButton processing={processing} isDisabled={isDisabled} />
                     </div>
                 </form>
             </div>

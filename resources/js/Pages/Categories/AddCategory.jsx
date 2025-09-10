@@ -1,34 +1,27 @@
 import { useForm } from "@inertiajs/react";
 import { Link } from "@inertiajs/react";
-import toast from "react-hot-toast";
 
 import MainLayout from "../Layouts/MainLayout";
 
 const formItems = [
     { label: 'Category', name: 'name', type: '', placeholder: 'Enter category name', },
 
-]
+];
 
 export default function AddCategory() {
-    const { data, setData, post, processing, errors, setError, reset } = useForm({
+    const { data, setData, post, processing } = useForm({
         name: '',
     });
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        post('/categories', {
-            onError: (status) => {
-                if (status === 429) {
-                    toast.error('Too many login attempts. Please try again later.');
-                }
-            }
-        });
-    }
+        post('/categories');
+    };
 
     const isDisabled = !data.name;
 
     return (
-        <div className="flex items-center bg-gray">
+        <div className="min-h-screen flex items-center bg-gray-50">
             <div className="p-10 w-full max-w-sm mx-auto border-1 border-gray-200 bg-white shadow-md rounded-lg">
                 <div className="flex flex-col items-center">
                     <h1 className="mt-2 text-2xl font-bold">Add Category</h1>

@@ -22,12 +22,12 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
-        RateLimiter::for('login', function (Request $request) {
+        // Define rate limiters
+        RateLimiter::for('auth-actions', function (Request $request) {
             return Limit::perMinute(5)->by($request->email.$request->ip())
             ->response(function () use ($request) {
-                return back()->withErrors([
-                    'email' => 'Too many login attempts. Please try again later.'
+                return back()->with([
+                    'error' => 'Too many requests. Please try again later.'
                 ]);
             });
         });

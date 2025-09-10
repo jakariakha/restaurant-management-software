@@ -1,20 +1,20 @@
 import { Link, router, useForm } from "@inertiajs/react";
 import { useState, useEffect } from "react";
 import { BsCart2 } from "react-icons/bs";
+import toast from "react-hot-toast";
 
 import MainLayout from "./Layouts/MainLayout";
 import { StaffModal } from "./Components/StaffModal";
 
 export default function Home({ menus, newItems, items, staffs, order }) {
     console.log(order);
-    const { data, setData, post, processing } = useForm({
-        customer_mobile_number: '',
+    const { data, setData, post, processing, reset } = useForm({
+        mobile_number: '',
+        member_id: '',
         items: [],
         payment_method: '',
         staff_id: ''
     });
-
-
 
     const [cart, setCart] = useState(() => {
         const storedCart = localStorage.getItem('cart');
@@ -121,8 +121,7 @@ export default function Home({ menus, newItems, items, staffs, order }) {
     }
 
     const handleStaffConfirm = () => {
-
-        console.log(cart);
+        console.log("Submitting order with data:", data);
 
         setIsStaffModalOpen(false);
 
@@ -131,10 +130,12 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                 setCart([]);
                 setData([]);
                 localStorage.removeItem('cart');
+                reset();
                 setIsMobileCartOpen(false);
             },
-            onError: () => {
-                setData('staff_id', '');
+            onError: (error) => {
+                toast.error(error.error)
+                console.error("Error submitting order:", error);
             }
         });
 
@@ -175,7 +176,7 @@ export default function Home({ menus, newItems, items, staffs, order }) {
 
         const timeout = setTimeout(() => {
             if (searchQuery && searchQuery.trim() !== '') {
-                router.get('/home', { search: searchQuery}, {
+                router.get('/home', { search: searchQuery }, {
                     preserveState: true,
                     replace: true,
                 });
@@ -184,7 +185,7 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                     preserveState: true,
                     replace: true,
                 });
-            }  
+            }
         }, 500);
 
         console.log('Search query:', searchQuery);
@@ -249,13 +250,24 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                                     ) : (
                                         <div className="space-y-3">
                                             <div>
-                                                <label className="block text-sm font-medium text-gray-700 mb-1">Customer Mobile (optional)</label>
+                                                <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Customer Mobile Number (optional)</label>
                                                 <input
                                                     type="text"
-                                                    value={data.customer_mobile_number}
-                                                    onChange={(e) => setData('customer_mobile_number', e.target.value)}
-                                                    placeholder="Mobile number"
-                                                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md"
+                                                    value={data.mobile_number}
+                                                    onChange={(e) => setData('mobile_number', e.target.value)}
+                                                    placeholder="Enter customer mobile number"
+                                                    className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Member ID (optional)</label>
+                                                <input
+                                                    type="text"
+                                                    value={data.member_id}
+                                                    onChange={(e) => setData('member_id', e.target.value)}
+                                                    placeholder="Member ID"
+                                                    className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
                                                 />
                                             </div>
 
@@ -546,9 +558,20 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                                             <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Customer Mobile Number (optional)</label>
                                             <input
                                                 type="text"
-                                                value={data.customer_mobile_number}
-                                                onChange={(e) => setData('customer_mobile_number', e.target.value)}
+                                                value={data.mobile_number}
+                                                onChange={(e) => setData('mobile_number', e.target.value)}
                                                 placeholder="Enter customer mobile number"
+                                                className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Member ID (optional)</label>
+                                            <input
+                                                type="text"
+                                                value={data.member_id}
+                                                onChange={(e) => setData('member_id', e.target.value)}
+                                                placeholder="Member ID"
                                                 className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
                                             />
                                         </div>
@@ -626,7 +649,7 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                         </div>
                     </div>
                 </div>
-                <StaffModal isOpen={isStaffModalOpen} setIsOpen={setIsStaffModalOpen} onSelect={handleStaffSelect} onConfirm={handleStaffConfirm} onCancel={() => setIsStaffModalOpen(false)} title="Assign Staff" staffs={staffs} isDisabled={!data.staff_id} />
+                <StaffModal isOpen={isStaffModalOpen} setIsOpen={setIsStaffModalOpen} onSelect={handleStaffSelect} onConfirm={handleStaffConfirm} onCancel={() => setIsStaffModalOpen(false)} title="Assign Staff" staffs={staffs} order={data} isDisabled={!data.staff_id} />
             </div>
         </>
     );

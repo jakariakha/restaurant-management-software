@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { IoIosArrowDown } from "react-icons/io";
 
 import MainLayout from "../Layouts/MainLayout";
+import { UpdateButton } from "../Components/UpdateButton";
 
 const formItems = [
     { label: 'Item Name', name: 'name', placeholder: 'Enter item name' },
@@ -115,8 +116,8 @@ export default function EditItem({ item, menus, categories }) {
                             ))}
                         </div>
                         <div className="flex justify-center space-x-5">
-                            <Link href={'/items'} className="flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400">Cancel</Link>
-                            <button type="submit" disabled={processing || isDisabled} className={`mt-4 p-3 w-64 text-white rounded-md ${processing || isDisabled ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#7A92FF]'}`}>Add</button>
+                            <Link href="/items" className="flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400">Cancel</Link>
+                            <UpdateButton processing={processing} isDisabled={isDisabled} />
                         </div>
                     </form>
                 </div>

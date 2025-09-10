@@ -1,7 +1,14 @@
+import { use, useEffect } from "react";
+
 export default function Error ({ status, message }) {
     const goBack = () => {
         window.history.back();
     };
+
+    // Set the page title
+    useEffect(() => {
+        document.title = `${status} - Error`;
+    }, []);
 
     return (
         <>

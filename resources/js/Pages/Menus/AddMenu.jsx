@@ -29,7 +29,7 @@ export default function AddMenu() {
     const isDisabled = !data.name;
 
     return (
-        <div className="flex items-center bg-gray">
+        <div className="min-h-screen flex items-center bg-gray">
             <div className="p-10 w-full max-w-sm mx-auto border-1 border-gray-200 bg-white shadow-md rounded-lg">
                 <div className="flex flex-col items-center">
                     <h1 className="mt-2 text-2xl font-bold">Add Menu</h1>

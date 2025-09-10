@@ -68,7 +68,7 @@ export default function Members({ members }) {
                             <h3 className="font-bold text-gray-900">{member.name}</h3>
                         </div>
 
-                        {/* User Info */}
+                        {/* Member Info */}
                         <div className="space-y-1 mb-3 text-sm text-gray-600">
                             <p>Email: <span className="font-semibold text-gray-900">{member.email}</span></p>
                             <p>Mobile: <span className="font-semibold text-gray-900">{member.mobile_number || 'N/A'}</span></p>

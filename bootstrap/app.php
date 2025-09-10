@@ -36,8 +36,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // dd(App::environment('local'));
         
-        if (App::environment('production')) {
-            app(ExceptionRegistrar::class)->handle($exceptions);
-        }
+        // if (App::environment('local')) {
+        //     app(ExceptionRegistrar::class)->handle($exceptions);
+        // }
          
     })->create();

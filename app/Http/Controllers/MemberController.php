@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
 use App\Models\Member;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -125,6 +126,23 @@ class MemberController extends Controller
             return redirect()->back()->with('error', 'Member not found');
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Failed to delete member: ' . $e->getMessage());
+        }
+    }
+
+    // Display orders for a specific member
+    public function memberOrders($mobile_number)
+    {
+        try {
+            $member = Member::where('mobile_number', $mobile_number)->firstOrFail();
+            $orders = Order::where('mobile_number', $member->mobile_number)
+                      ->with(['orderItems:id,order_id,item_id,quantity,selling_price,total', 'orderItems.item:id,name'])
+                      ->get();
+                      
+            return inertia('Members/MemberOrders', ['orders' => $orders]);
+        } catch (ModelNotFoundException $e) {
+            return redirect()->back()->with('error', 'Member not found');
+        } catch (Exception $e) {
+            return redirect()->back()->with('error', 'Failed to load member orders: ' . $e->getMessage());
         }
     }
 }

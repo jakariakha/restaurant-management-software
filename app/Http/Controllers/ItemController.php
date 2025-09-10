@@ -68,11 +68,22 @@ class ItemController extends Controller
 
             // Handle image upload if provided
             if ($request->hasFile('image')) {
-                $imagePath = $request->file('image')->store('images/items', 'public');
-                $itemData['image'] = $imagePath;
+                $image = $request->file('image');
+                $filename = time() . '_' . $image->getClientOriginalName();
+                $destinationPath = public_path('images/items');
+                
+                // Create folder if not exists
+                if (!file_exists($destinationPath)) {
+                    mkdir($destinationPath, 0755, true);
+                }
+
+                $image->move($destinationPath, $filename);
+
+                $itemData['image'] = 'images/items/' . $filename; // Save relative path
             } else {
                 $itemData['image'] = null;
             }
+
             Log::info('Item data:', $itemData);
 
             // Create the item
@@ -149,13 +160,22 @@ class ItemController extends Controller
                 'description',
             ]));
 
+             // Update image if new file uploaded
             if ($request->hasFile('image')) {
-                if ($item->image && \Storage::disk('public')->exists($item->image)) {
-                    // Delete the old image if it exists
-                    \Storage::disk('public')->delete($item->image);
-                    
+                // Delete old image if exists
+                if ($item->image && file_exists(public_path($item->image))) {
+                    unlink(public_path($item->image));
                 }
-                $item->image = $request->file('image')->store('images/items', 'public');
+
+                $image = $request->file('image');
+                $filename = time() . '_' . $image->getClientOriginalName();
+                $destinationPath = public_path('images/items');
+
+                // Move new image
+                $image->move($destinationPath, $filename);
+
+                // Save relative path to DB
+                $item->image = 'images/items/' . $filename;
             }
 
             // Save the item

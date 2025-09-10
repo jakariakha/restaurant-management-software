@@ -2,36 +2,37 @@
 
 namespace App\Http\Controllers;
 
-use Inertia\Inertia;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 
 class AuthController extends Controller
 {
     // Show the login page
     public function create()
     {
-        return Inertia::render('Login');
+        return inertia('Auth/Login');
     }
 
+    // Handle the login request
     public function store(Request $request)
     {
-        Log::info($request->boolean('remember'));
-  
-
-        // Miniaml login validattion
-        $credintials = $request->validate([
+        // Minimal login validation
+        $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
 
         try {
              // Attempt login with remember option
-            if (Auth::attempt($credintials, $request->boolean('remember')))
+            if (Auth::attempt($credentials, $request->boolean('remember')))
             {
                 $user = Auth::user();
-
+                
                 if ($user->hasRole('super_admin')) {
                     return redirect()->route('dashboard');
                 } else if ($user->hasRole('admin')) {
@@ -46,9 +47,7 @@ class AuthController extends Controller
             return redirect()->intended('login')->with('error', 'Invalid email or password');
         }
 
-        return redirect()->back()->withErrors([
-            'email' => 'Invalid email or password',
-        ]);
+        return redirect()->back()->with(['error' => 'Invalid email or password']);
     }
 
     // Logout the user
@@ -58,5 +57,68 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect()->route('login');
+    }
+
+    // Show forgot password form
+    public function forgotPasswordForm()
+    {
+        return inertia('Auth/ForgotPasswordForm');
+    }
+
+    // Handle sending reset password link email
+    public function sendResetLinkEmail(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+
+        try {
+             // Send reset link
+            $status = Password::sendResetLink(
+                $request->only('email')
+            );
+
+            return $status === Password::RESET_LINK_SENT
+                ? back()->with('success', 'Reset link sent to your email.')
+                : back()->with('error',__($status));
+        } catch (\Exception $e) {
+            Log::error('Password Reset Link Error: ' . $e->getMessage());
+            return back()->with('error', 'Failed to send reset link. Please try again later.');
+        }
+    }
+
+    // Show reset password form
+    public function resetPasswordForm(Request $request)
+    {
+        // Check token is exists
+        $user = User::where('email', $request->email)->first();
+        if (!$user || !Password::broker()->tokenExists($user, $request->token)) {
+            return redirect()->route('login')->with('error', 'Invalid token');
+        }
+
+        return inertia('Auth/ResetPasswordForm', ['token' => $request->token]);
+    }
+
+    // Handle resetting the password
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string|min:8|confirmed',
+            'token' => 'required'
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function($user) use ($request) {
+                $user->password = $request->password;
+                $user->setRememberToken(\Str::random(60));
+                $user->save();
+
+                Password::deleteToken($user);
+            }
+        );
+
+        return $status === Password::PASSWORD_RESET
+            ? redirect()->route('login')->with('success', __($status))
+            : back()->with('error', __($status));        
     }
 }

@@ -3,9 +3,10 @@
 namespace App\Models;
 
 use App\Models\User;
+use App\Models\Member;
 use App\Models\OrderItem;
-use App\Traits\LogsHistory;    // To log Histories
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsHistory;    // To log Histories
 
 class Order extends Model
 {
@@ -15,14 +16,19 @@ class Order extends Model
     //
     protected $fillable = [
         'id',
+        'member_id',
         'created_by',
         'staff_id',
-        'customer_mobile_number',
         'total',
         'payment_method',
     ];
 
     // Define relationships
+    public function member()
+    {
+        return $this->belongsTo(Member::class);
+    }
+    
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by');

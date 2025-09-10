@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Order;
 use Illuminate\Database\Eloquent\Model;
 
 class Member extends Model
@@ -14,4 +15,10 @@ class Member extends Model
         'mobile_number',
         'address',
     ];
+
+    // Define relationships
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 }

@@ -41,7 +41,7 @@ class HomeController extends Controller
         $staffs = User::role('staff')->get(['id', 'name']);
 
         // Fetch order
-        $order = Order::select('id', 'staff_id', 'customer_mobile_number', 'payment_method', 'total', 'date')
+        $order = Order::select('id', 'staff_id', 'mobile_number', 'payment_method', 'total', 'date')
                 ->with([
                     'staff:id,name',
                     'orderItems:id,order_id,item_id,quantity,price,total',

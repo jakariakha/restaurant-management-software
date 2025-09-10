@@ -46,13 +46,15 @@ class InstallController extends Controller
 
 
             // Run SQL from exported schema.sql file
-            $sqlFile = storage_path('app/schema.sql');
-            if (!File::exists($sqlFile)) {
-                return redirect()->back()->with('error', 'schema.sql file not found.');
-            }
+            // $sqlFile = storage_path('app/schema.sql');
+            // if (!File::exists($sqlFile)) {
+            //     return redirect()->back()->with('error', 'schema.sql file not found.');
+            // }
 
-            $sql = File::get($sqlFile);
-            DB::unprepared($sql);
+            // $sql = File::get($sqlFile);
+            // DB::unprepared($sql);
+
+            Artisan::call('migrate:fresh', ['--force' => true]);
 
             // Create roles
             $superAdminRole = Role::create(['name' => 'super_admin']);
@@ -94,6 +96,12 @@ class InstallController extends Controller
 
             // Lock the installer
             File::put(storage_path('app/installed.lock'), now());
+            
+            Artisan::call('config:clear');
+            Artisan::call('cache:clear');
+            Artisan::call('route:clear');
+            Artisan::call('view:clear');
+            Artisan::call('optimize:clear');
 
             return redirect('/login');
         } catch (ValidationException $e) {

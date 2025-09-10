@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 
 
 import MainLayout from "../Layouts/MainLayout";
+import { UpdateButton } from "../Components/UpdateButton";
 
 const formItems = [
     { id: 1, label: 'Menu', name: 'name', type: '', placeholder: 'Enter menu name', },
@@ -18,23 +19,17 @@ export default function EditCategory({ category }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        post('/categories/' + category.id, {
-            onError: (status) => {
-                if (status === 429) {
-                    toast.error('Too many login attempts. Please try again later.');
-                }
-            }
-        });
+        post('/categories/'+ category.id);
     }
 
     const isDisabled = !data.name;
 
     return (
-        <div className="flex items-center bg-gray">
+        <div className="min-h-screen flex items-center bg-gray">
             <div className="p-10 w-full max-w-sm mx-auto border-1 border-gray-200 bg-white shadow-md rounded-lg">
                 <div className="flex flex-col items-center">
-                    <h1 className="mt-2 text-2xl font-bold">Edit Menu</h1>
-                    <p className="font-light">Edit the menu details</p>
+                    <h1 className="mt-2 text-2xl font-bold">Edit Category</h1>
+                    <p className="font-light">Edit the category details</p>
                 </div>
                 <form onSubmit={handleSubmit} className="mt-5 flex flex-col justify-center space-y-4">
                     {formItems.map((field, idx) => (
@@ -53,8 +48,8 @@ export default function EditCategory({ category }) {
 
                     ))}
                     <div className="flex justify-center space-x-5">
-                        <Link href={'/login'} className="flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400">Cancel</Link>
-                        <button type="submit" disabled={processing || isDisabled} className={`mt-4 p-3 w-64 text-white rounded-md ${processing || isDisabled ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#7A92FF]'}`}>Add</button>
+                        <Link href="/categories" className="flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400">Cancel</Link>
+                        <UpdateButton processing={processing} isDisabled={isDisabled} />
                     </div>
                 </form>
             </div>

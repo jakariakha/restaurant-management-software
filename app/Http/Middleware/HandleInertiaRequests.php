@@ -40,7 +40,7 @@ class HandleInertiaRequests extends Middleware
                     'success' => fn () => $request->session()->pull('success'),
                     'error' => fn () => $request->session()->pull('error'),
                 ],
-                'auth' => [
+                'auth' => $request->route()->uri !== 'install' ? [
                     'user' => [
                         'name' => $request->user() ? $request->user()->name : null,
                         'email' => $request->user() ? $request->user()->email : null,
@@ -49,7 +49,7 @@ class HandleInertiaRequests extends Middleware
                         'role' => $request->user()? $request->user()->getRoleNames()->first() : null,
                         'permissions' => $request->user() ? $request->user()->getAllPermissions()->pluck('name') : [],
                     ]
-                ],
-            ]);
+                ] : null,
+        ]);
     }
 }

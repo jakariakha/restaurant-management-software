@@ -96,7 +96,7 @@ const menuItems = [
   },
 ];
 
-export const NavigationMenu = () => {
+export const SidebarMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [openSubmenus, setOpenSubmenus] = useState({});
   const { url } = usePage(); // Get current URL from Inertia
@@ -134,7 +134,7 @@ export const NavigationMenu = () => {
     <>
       {!isOpen && (
         <button
-          className="lg:hidden fixed top-4 left-4 z-50 text-gray-700 focus:outline-none hover:bg-gray-100 rounded-full p-2"
+          className="lg:hidden fixed top-4 left-4 z-50 text-gray-700 focus:outline-none hover:bg-gray-100 rounded-lg p-2"
           onClick={() => setIsOpen(true)}
         >
           <HiMenuAlt3 className="h-6 w-6" />
@@ -246,4 +246,3 @@ export const NavigationMenu = () => {
   );
 }
 
-NavigationMenu.layout = (page) => <MainLayout children={page} title="Navigation Menu" />;

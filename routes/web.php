@@ -17,6 +17,10 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 
+Route::fallback(function () {
+    return redirect()->back();
+});
+
 Route::get('/', function () {
     return redirect()->route('login');
 });
@@ -27,7 +31,15 @@ Route::post('/install', [InstallController::class, 'store'])->name('install.stor
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'create'])->name('login');
-    Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login')->name('login.store');
+    Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:auth-actions')->name('login.store');
+
+    // Forgot Password Routes
+    Route::get('/forgot-password', [AuthController::class, 'forgotPasswordForm'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->middleware('throttle:auth-actions')->name('password.email');
+
+    // Reset Password Routes
+    Route::get('/reset-password/{token}', [AuthController::class, 'resetPasswordForm'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
@@ -76,6 +88,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/members/{id}', [MemberController::class, 'update'])->name('members.update');
         Route::delete('/members/{id}', [MemberController::class, 'destroy'])->name('members.destroy');
 
+        // Member Orders Route
+        Route::get('/members/{mobile_number}/orders', [MemberController::class, 'memberOrders'])->name('members.orders');
+
         // Settings Routes
         Route::prefix('settings')->group(function () {
             Route::get('/', [SettingController::class, 'settings'])->name('settings');
@@ -98,14 +113,17 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:view_item')
         ->get('/items', [ItemController::class, 'index'])
         ->name('items.index');
+
     Route::middleware('permission:create_item')->group(function () {
         Route::get('/items/create', [ItemController::class, 'create'])->name('items.create');
         Route::post('/items', [ItemController::class, 'store'])->name('items.store');
     });
+
     Route::middleware('permission:update_item')->group(function () {
         Route::get('/items/{id}/edit', [ItemController::class, 'edit'])->name('items.edit');
         Route::put('/items/{id}', [ItemController::class, 'update'])->name('items.update');
     });
+
     Route::middleware('permission:delete_item')->delete('/items/{id}', [ItemController::class, 'destroy'])->name('items.destroy');
 
     // Order Routes
@@ -113,6 +131,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
         Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     });
+
     Route::middleware('permission:view_order')->group(function () {
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
@@ -122,8 +141,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders/{id}/edit', [OrderController::class, 'edit'])->name('orders.edit');
         Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
     });
-    Route::middleware('permission:delete_order')->delete('/orders/{id}', [OrderController::class, 'destroy'])->name('orders.destroy');
 
+    Route::middleware('permission:delete_order')->delete('/orders/{id}', [OrderController::class, 'destroy'])->name('orders.destroy');
     Route::get('/orders/{id}/receipt', [OrderController::class, 'orderReceipt'])->name('orders.receipt');
 
     // Logout Route

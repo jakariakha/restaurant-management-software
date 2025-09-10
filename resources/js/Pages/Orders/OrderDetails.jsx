@@ -26,10 +26,10 @@ export default function OrderDetails({ order }) {
                                     <div key={item.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
                                         <div>
                                             <h3 className="text-sm font-medium text-gray-900">{item.item.name}</h3>
-                                            <p className="text-xs text-gray-500">৳{item.price} × {item.quantity}</p>
+                                            <p className="text-xs text-gray-500">৳{item.selling_price} × {item.quantity}</p>
                                         </div>
                                         <div className="text-right">
-                                            <p className="text-sm font-semibold text-gray-900">৳{(item.price * item.quantity)}</p>
+                                            <p className="text-sm font-semibold text-gray-900">৳{(item.selling_price * item.quantity)}</p>
                                         </div>
                                     </div>
                                 ))}
@@ -72,14 +72,10 @@ export default function OrderDetails({ order }) {
                                 </div>
                             </div>
                         </div>
-
-                        {/* Actions */}
-                        <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
-                            <h3 className="text-sm font-semibold text-gray-900 mb-3">Actions</h3>
-                            <Link href={'/orders'} className="flex justify-center w-full bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 px-3 rounded text-sm font-medium transition-colors">
-                                Back to Orders
-                            </Link>
-                        </div>
+                        
+                        <Link href={'/orders'} className="w-full flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400">
+                            Back to Orders
+                        </Link>
                     </div>
                 </div>
             </div>

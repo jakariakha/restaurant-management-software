@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('created_by')->nullable()->constrained('users');
+            $table->foreignId('member_id')->nullable()->constrained('members')->nullOnDelete();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('staff_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->string('customer_mobile_number')->nullable();
             $table->decimal('total', 10, 2)->default(0);
             $table->string('payment_method');
             $table->timestamps();

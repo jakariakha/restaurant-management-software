@@ -74,7 +74,7 @@ export default function Expenses({ expenses }) {
                                 <h2 className="text-lg font-bold text-gray-900 truncate">Expense #{expense.id}</h2>
                             </div>
                             <p className="text-xs text-gray-500 mb-2">
-                                {new Date(expense.created_at).toLocaleDateString()} • {new Date(expense.created_at).toLocaleTimeString()}
+                                {new Date(expense.date).toLocaleDateString()}
                             </p>
 
                             {/* Expense Details */}
@@ -85,10 +85,6 @@ export default function Expenses({ expenses }) {
 
                             {/* Action Buttons */}
                             <div className="flex flex-wrap gap-2 mt-2">
-                                {/* <button className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md">
-                                    <FiPrinter className="w-4 h-4" />
-                                    Print
-                                </button> */}
                                 <Link
                                     href={`/expenses/${expense.id}/edit`}
                                     className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md"

@@ -1,10 +1,13 @@
 import { Link, router } from "@inertiajs/react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, use } from "react";
 import { FiEdit, FiTrash2, FiInfo } from "react-icons/fi";
 import { IoReceiptOutline } from "react-icons/io5";
+import { useReactToPrint } from "react-to-print";
 
 import MainLayout from "../Layouts/MainLayout";
+import { OrderReceipt } from "./OrderReceipt";
 import { ConfirmationModal } from "../Components/ConfirmationModal";
+
 
 export default function Orders({ orders }) {
     console.log('Orders:', orders);
@@ -18,7 +21,7 @@ export default function Orders({ orders }) {
 
     const handleConfirmDelete = () => {
         if (selectedOrder) {
-            router.post(`/orders/${selectedOrder.id}`, {
+            router.delete(`/orders/${selectedOrder.id}`, {
                 onSuccess: () => {
                     setIsModalOpen(false);
                     setSelectedOrder(null);
@@ -26,17 +29,18 @@ export default function Orders({ orders }) {
             });
         }
     };
+    
 
-    const [printReceipt, setPrintReceipt] = useState(false);
+    const receiptRef = useRef();
+    const handlePrint = useReactToPrint({
+        contentRef: receiptRef,
+        copyStyles: true,
+    });
 
-    const handlePrint = (orderId) => {
-        router.get(`/orders/${orderId}/receipt`, {
-            preserveState: true,
-            replace: true,
-            onSuccess: () => {
-                console.log(`Printing receipt for order ID: ${orderId}`);
-            }
-        });
+    const handleOrderChange = () => {
+        setTimeout(() => {
+            handlePrint();
+        }, 500); // Adjust delay as needed
     };
 
     const handleCancelDelete = () => {
@@ -44,8 +48,15 @@ export default function Orders({ orders }) {
         setSelectedItem(null);
     };
 
+    console.log('Selected Order for Receipt:', selectedOrder);
+
     return (
         <>
+        {/* Hidden receipt (only shown for print) */}
+      <div className="hidden">
+        <OrderReceipt ref={receiptRef} order={selectedOrder} />
+      </div>
+
             <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     {/* Header Section */}
@@ -97,10 +108,11 @@ export default function Orders({ orders }) {
 
                                 {/* Action Buttons */}
                                 <div className="flex flex-wrap gap-2 mt-2">
-                                    <button onClick={() => handlePrint(order.id)} className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md">
+                                    <button onClick={() => { setSelectedOrder(order); handleOrderChange(); }} className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md">
                                         <IoReceiptOutline className="w-4 h-4" />
                                         Receipt
                                     </button>
+
                                     <Link
                                         href={`/orders/${order.id}`}
                                         className="flex items-center gap-1 text-xs font-medium bg-amber-100 text-amber-700 px-2 py-1 rounded-md"
@@ -108,6 +120,7 @@ export default function Orders({ orders }) {
                                         <FiInfo className="w-4 h-4" />
                                         Details
                                     </Link>
+
                                     <Link
                                         href={`/orders/${order.id}/edit`}
                                         className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md"
@@ -183,7 +196,7 @@ export default function Orders({ orders }) {
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                                 <div className="flex justify-end gap-4">
-                                                    <button onClick={() => handlePrint(order.id)} className="text-[#6B7DFF] hover:text-[#8297ff] transition-colors">
+                                                    <button onClick={() => { setSelectedOrder(order); handleOrderChange(); }} className="text-[#6B7DFF] hover:text-[#8297ff] transition-colors">
                                                         <IoReceiptOutline className="w-5 h-5" />
                                                     </button>
                                                     <Link

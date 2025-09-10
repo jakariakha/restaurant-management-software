@@ -1,7 +1,4 @@
-import { useState, useEffect } from "react";
 import { Link, useForm } from "@inertiajs/react";
-import { router } from "@inertiajs/react";
-import toast from "react-hot-toast";
 
 import MainLayout from "../Layouts/MainLayout";
 
@@ -13,7 +10,7 @@ const formItems = [
 ];
 
 export default function AddMember() {
-    const {data, setData, post, processing} = useForm({
+    const { data, setData, post, processing } = useForm({
         member_id: '',
         name: '',
         email: '',
@@ -22,17 +19,10 @@ export default function AddMember() {
     });
 
 
-      const handleSubmit = (e) => {
+    const handleSubmit = (e) => {
         e.preventDefault();
-        post('/members', {
-            onError: (status) => {
-                if (status === 429) {
-                    toast.error('Too many login attempts. Please try again later.');
-                }
-            }
-        });
+        post('/members');
     }
-
 
     const isDisabled = !data.member_id
         || !data.name
@@ -70,23 +60,21 @@ export default function AddMember() {
                         ))}
                     </div>
 
-                     <div>
-                                <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
-                                    Address
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        id="address"
-                                        type="text"
-                                        value={data.address}
-                                        onChange={(e) => setData("address", e.target.value)}
-                                        placeholder="Enter address"
-                                        className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md focus:ring-2 focus:ring-[#7A92FF] focus:border-[#7A92FF] outline-none transition-colors"
-                                    />
-                                </div>
+                    <div>
+                        <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
+                            Address
+                        </label>
+                        <div className="relative">
+                            <input
+                                id="address"
+                                type="text"
+                                value={data.address}
+                                onChange={(e) => setData("address", e.target.value)}
+                                placeholder="Enter address"
+                                className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md focus:ring-2 focus:ring-[#7A92FF] focus:border-[#7A92FF] outline-none transition-colors"
+                            />
+                        </div>
                     </div>
-
-               
 
                     {/* Action Buttons */}
                     <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
@@ -98,7 +86,7 @@ export default function AddMember() {
                         <button
                             type="submit"
                             disabled={processing || isDisabled}
-                            className=" px-8 py-3 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium disabled:opacity-50"   
+                            className=" px-8 py-3 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium disabled:opacity-50"
                         >
                             {processing ? (
                                 <span className="flex items-center gap-2">

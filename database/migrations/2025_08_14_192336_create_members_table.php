@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('member_id')->unique();
             $table->string('name');
             $table->string('email')->unique();
-            $table->string('mobile')->unique();
+            $table->string('mobile_number')->unique();
             $table->string('address');
             $table->timestamps();
         });

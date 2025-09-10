@@ -2,8 +2,9 @@ import { Link, useForm } from "@inertiajs/react";
 import MainLayout from "../Layouts/MainLayout";
 
 export default function EditOrder({ order }) {
-  const { data, setData, put, processing } = useForm({
-    customer_mobile_number: order.customer_mobile_number,
+  console.log(order);
+  const { data, setData, processing } = useForm({
+    mobile_number: order.mobile_number,
     payment_method: order.payment_method,
     status: order.status,
     order_items: order.order_items.map((i) => ({
@@ -40,14 +41,7 @@ export default function EditOrder({ order }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log('Submitting order:', {
-        ...data,
-        order_items: data.order_items.map((item) => ({
-          ...item,
-          price: parseFloat(item.price),
-          quantity: parseInt(item.quantity),
-        })),
-    });
+    console.log('Submitting order:', data);
     // put(`/orders/${order.id}`);
   };
 
@@ -69,16 +63,13 @@ export default function EditOrder({ order }) {
       </div>
 
       {/* Staff & Customer Info */}
-      <div className="grid grid-cols-2 gap-4 text-gray-700">
+      <div className="grid grid-cols-1 sm:gap-cols-2 gap-4 text-gray-700">
         <div>
-          <span className="font-semibold">Staff:</span> {order.staff.name}
-        </div>
-        <div>
-          <span className="font-semibold">Customer:</span>
+          <span className="font-semibold">Customer Mobile:</span>
           <input
             type="text"
-            value={data.customer_mobile_number}
-            onChange={(e) => setData("customer_mobile_number", e.target.value)}
+            value={data.mobile_number}
+            onChange={(e) => setData("mobile_number", e.target.value)}
             className="ml-2 border rounded px-2 py-1 w-full"
           />
         </div>
@@ -96,7 +87,19 @@ export default function EditOrder({ order }) {
             <option value="other">Other</option>
           </select>
         </div>
+        <div>
+          <span className="font-semibold">Staff:</span> {order.staff.name}
+        </div>
       </div>
+
+      <div>
+          <span className="font-semibold">Search Item</span>
+          <input
+            type="text"
+            className="ml-2 border rounded px-2 py-1 w-full"
+            placeholder="Search by item name"
+          />
+        </div>
 
       {/* Order Items Table */}
       <div className="space-y-3 overflow-x-auto">
