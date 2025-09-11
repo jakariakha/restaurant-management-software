@@ -11,20 +11,13 @@ const formItems = [
 ]
 
 export default function EditMenu({ menu }) {
-    const { data, setData, post, processing, errors, setError, reset } = useForm({
+    const { data, setData, put, processing, errors, setError, reset } = useForm({
         name: menu.name,
-        _method: 'put'
     });
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        post('/menus/' + menu.id, {
-            onError: (status) => {
-                if (status === 429) {
-                    toast.error('Too many login attempts. Please try again later.');
-                }
-            }
-        });
+        put('/menus/' + menu.id);
     }
 
     const isDisabled = !data.name;

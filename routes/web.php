@@ -2,12 +2,14 @@
 
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ExpenseController;
@@ -17,9 +19,9 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 
-Route::fallback(function () {
-    return redirect()->back();
-});
+// Route::fallback(function () {
+//     return redirect()->back();
+// });
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -42,10 +44,25 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 
+
 Route::middleware('auth')->group(function () {
-    Route::middleware('permission:view_order')->get('/home', [HomeController::class, 'index'])->name('home');
+    Route::middleware('permission:create_order')->get('/home', [HomeController::class, 'index'])->name('home');
+
+
+    Route::get('/private/images/items/{path}', function ($path) {
+        $filePath = '/images/items/' . $path;
+        
+        if (!Storage::disk('private')->exists($filePath)) {
+            abort(404);
+        }
+
+        return response()->file(Storage::disk('private')->path($filePath));
+    });
 
     Route::middleware('role:super_admin')->group(function () {
+        Route::get('/p', function () {
+            return auth()->user()->getAllPermissions()->pluck('name');
+        });
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // Menu Routes
@@ -72,6 +89,14 @@ Route::middleware('auth')->group(function () {
         Route::put('/expenses/{id}', [ExpenseController::class, 'update'])->name('expenses.update');
         Route::delete('/expenses/{id}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
 
+        // Stock Routes
+        Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');
+        Route::get('/stocks/create', [StockController::class, 'create'])->name('stocks.create');
+        Route::post('/stocks', [StockController::class, 'store'])->name('stocks.store');
+        Route::get('/stocks/{id}/edit', [StockController::class, 'edit'])->name('stocks.edit');
+        Route::put('/stocks/{id}', [StockController::class, 'update'])->name('stocks.update');
+        Route::delete('/stocks/{id}', [StockController::class, 'destroy'])->name('stocks.destroy');
+        
         // History Routes
         Route::get('histories', [HistoryController::class, 'index'])->name('history.index');
         Route::delete('histories/{id}', [HistoryController::class, 'destroy'])->name('history.destroy');
@@ -100,12 +125,22 @@ Route::middleware('auth')->group(function () {
     });
 
      // User Routes
-    Route::middleware('permission:view_staff')->group(function () {
-        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+     Route::middleware('permission:view_staff')
+        ->get('/users', [UserController::class, 'index'])
+        ->name('users.index');
+
+    Route::middleware('permission:create_staff')->group(function () {
         Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    });
+       
+
+    Route::middleware('permission:update_staff')->group(function () {
         Route::get('/users/{id}/edit', [UserController::class, 'edit'])->name('users.edit');
         Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
+    });
+
+    Route::middleware('permission:delete_staff')->group(function () {
         Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
     });
 
@@ -127,16 +162,17 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:delete_item')->delete('/items/{id}', [ItemController::class, 'destroy'])->name('items.destroy');
 
     // Order Routes
-      Route::middleware('permission:create_order')->group(function () {
-        Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
-        Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
-    });
-
     Route::middleware('permission:view_order')->group(function () {
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
     });
   
+    Route::middleware('permission:create_order')->group(function () {
+        Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
+        Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+    });
+
+
     Route::middleware('permission:update_order')->group(function () {
         Route::get('/orders/{id}/edit', [OrderController::class, 'edit'])->name('orders.edit');
         Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');

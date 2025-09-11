@@ -1,15 +1,18 @@
-import { Link, router, useForm } from "@inertiajs/react";
+import { Link, router, useForm, usePage } from "@inertiajs/react";
+import { forwardRef, useRef } from "react";
 import { useState, useEffect } from "react";
 import { BsCart2 } from "react-icons/bs";
 import toast from "react-hot-toast";
+import { useReactToPrint } from "react-to-print";
 
 import MainLayout from "./Layouts/MainLayout";
 import { StaffModal } from "./Components/StaffModal";
+import { OrderSuccessModal } from "./Components/OrderSuccessModal";
+import { OrderReceipt } from "./Orders/OrderReceipt";
 
-export default function Home({ menus, newItems, items, staffs, order }) {
-    console.log(order);
+export default function Home({ menus, newItems, items, staffs }) {
+    const { flash} = usePage().props;
     const { data, setData, post, processing, reset } = useForm({
-        mobile_number: '',
         member_id: '',
         items: [],
         payment_method: '',
@@ -25,6 +28,9 @@ export default function Home({ menus, newItems, items, staffs, order }) {
     const [menuScrollRef, setMenuScrollRef] = useState(null);
     const [newItemsScrollRef, setNewItemsScrollRef] = useState(null);
 
+    const [order, setOrder] = useState(null);
+
+
     const addToCart = (item) => {
         const existingItem = cart.find(cartItem => cartItem.id === item.id);
         if (existingItem) {
@@ -34,7 +40,6 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                     : cartItem
             ));
         } else {
-            console.log(item);
             const newItem = {
                 id: item.id,
                 name: item.name,
@@ -43,13 +48,10 @@ export default function Home({ menus, newItems, items, staffs, order }) {
             };
 
             setCart([...cart, newItem]);
-            console.log(cart)
         }
-        // // Auto-open cart on mobile when item is added
-        // if (window.innerWidth < 1024) {
-        //     setIsMobileCartOpen(true);
-        // }
     };
+
+    console.log("cart", cart);
 
     const removeFromCart = (id) => {
         setCart(cart.filter(item => item.id !== id));
@@ -105,6 +107,9 @@ export default function Home({ menus, newItems, items, staffs, order }) {
         }
     };
 
+    // 
+    const [isOrderSuccessModalOpen, setIsOrderSuccessModalOpen] = useState(false);
+
     // Assign staff modal logic
     const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
 
@@ -113,33 +118,45 @@ export default function Home({ menus, newItems, items, staffs, order }) {
     }
 
     const handleStaffSelect = (staff) => {
-        console.log("Selected staff:", staff);
-        const staffId = staff.id;
-
-        setData('staff_id', staffId);
-
+        if (!staff || !staff.id) return;
+        setData('staff_id', staff.id);
     }
 
+    // Print reeceipt logic
+    const receiptRef = useRef();
+    const handlePrint = useReactToPrint({
+        contentRef: receiptRef,
+        copyStyles: true,
+    });
+
+
     const handleStaffConfirm = () => {
-        console.log("Submitting order with data:", data);
-
         setIsStaffModalOpen(false);
-
         post('/orders', {
-            onSuccess: () => {
+            onSuccess: (page) => {
+                if (flash.error) {
+                    return;
+                }
+                const orderId = page.props.order_id;
+                const currentCart = [...cart];
+                setOrder({
+                    id: orderId,
+                    order_items: currentCart,
+                    total: getTotalPrice(currentCart),
+                });
+
                 setCart([]);
                 setData([]);
                 localStorage.removeItem('cart');
                 reset();
                 setIsMobileCartOpen(false);
+                setIsOrderSuccessModalOpen(true);
             },
             onError: (error) => {
                 toast.error(error.error)
                 console.error("Error submitting order:", error);
             }
         });
-
-        console.log("Order submitted:", data);
     };
 
     const isDisabled = !data.payment_method || cart.length === 0;
@@ -172,15 +189,15 @@ export default function Home({ menus, newItems, items, staffs, order }) {
     };
 
     useEffect(() => {
-        if (searchQuery && searchQuery.trim() === '') return;
-
         const timeout = setTimeout(() => {
             if (searchQuery && searchQuery.trim() !== '') {
+                // When search has value, send it in query
                 router.get('/home', { search: searchQuery }, {
                     preserveState: true,
                     replace: true,
                 });
             } else {
+                // When search is empty, clear the query from route
                 router.get('/home', {}, {
                     preserveState: true,
                     replace: true,
@@ -188,14 +205,44 @@ export default function Home({ menus, newItems, items, staffs, order }) {
             }
         }, 500);
 
-        console.log('Search query:', searchQuery);
+        return () => clearTimeout(timeout);
+    }, [searchQuery]);
+
+    const [filterQuery, setFilterQuery] = useState('');
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            if (filterQuery && filterQuery.trim() !== '') {
+                // When filter has value, send it in query
+                router.get('/home', { filter: filterQuery }, {
+                    preserveState: true,
+                    replace: true,
+                });
+            } else {
+                // When filter is empty, clear the query from route
+                router.get('/home', {}, {
+                    preserveState: true,
+                    replace: true,
+                });
+            }
+        }, 500);
 
         return () => clearTimeout(timeout);
+    }, [filterQuery]);
 
-    }, [searchQuery]);
+
 
     return (
         <>
+
+            <StaffModal isOpen={isStaffModalOpen} setIsOpen={setIsStaffModalOpen} selectedStaffId={data.staff_id} onSelect={handleStaffSelect} onConfirm={handleStaffConfirm} onCancel={() => setIsStaffModalOpen(false)} title="Assign Staff" staffs={staffs} order={data} isDisabled={!data.staff_id} />
+
+            <OrderSuccessModal isOpen={isOrderSuccessModalOpen} setIsOpen={setIsOrderSuccessModalOpen} onClose={() => setIsOrderSuccessModalOpen(false)} onPrint={handlePrint} />
+
+            <div className="hidden">
+                <OrderReceipt ref={receiptRef} order={order} />
+            </div>
+
             <div className="mb-2 flex justify-center">
                 <input
                     type="search"
@@ -249,17 +296,6 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                                         </div>
                                     ) : (
                                         <div className="space-y-3">
-                                            <div>
-                                                <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Customer Mobile Number (optional)</label>
-                                                <input
-                                                    type="text"
-                                                    value={data.mobile_number}
-                                                    onChange={(e) => setData('mobile_number', e.target.value)}
-                                                    placeholder="Enter customer mobile number"
-                                                    className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
-                                                />
-                                            </div>
-
                                             <div>
                                                 <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Member ID (optional)</label>
                                                 <input
@@ -345,17 +381,15 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                     </div>
                 )}
 
-
-
                 {/* Main Content */}
                 <div className="flex flex-col lg:flex-row gap-6 p-4 lg:p-6 max-w-screen-2xl mx-auto">
                     {/* Left Side - Items */}
                     <div className="flex-1 lg:flex-grow overflow-hidden">
                         {/* Menus */}
-                        <div className="hidden lg:block bg-white rounded-xl shadow-sm border border-gray-100 p-4 lg:p-6 mb-6">
+                        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 lg:p-6 mb-6">
                             <div className="flex items-center justify-between mb-4">
                                 <h1 className="text-xl lg:text-2xl font-bold text-gray-900">Menus</h1>
-                                <div className="hidden sm:flex items-center gap-2">
+                                <div className="flex items-center gap-2">
                                     <button
                                         onClick={() => scrollMenus('left')}
                                         className="w-8 h-8 flex items-center justify-center bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
@@ -379,13 +413,13 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                                 className="flex gap-2 lg:gap-3 overflow-x-auto hide-scrollbar pb-2"
                             >
                                 {menus.map(menu => (
-                                    <Link
+                                    <button
                                         key={menu.id}
-                                        href={`/home?menu=${menu.name.toLowerCase()}`}
+                                        onClick={() => setFilterQuery(menu.name.toLowerCase())}
                                         className="flex-none px-4 lg:px-6 py-2 lg:py-3 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white rounded-full hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium whitespace-nowrap text-sm lg:text-base"
                                     >
                                         {menu.name}
-                                    </Link>
+                                    </button>
                                 ))}
                             </div>
                         </div>
@@ -400,7 +434,7 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                                         <p className="text-gray-600 mt-1 text-sm lg:text-base">Fresh additions to our menu</p>
                                     </div>
                                 </div>
-                                <div className="hidden sm:flex items-center gap-2">
+                                <div className="flex items-center gap-2">
                                     <button
                                         onClick={() => scrollNewItems('left')}
                                         className="w-8 h-8 flex items-center justify-center bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
@@ -555,17 +589,6 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                                 ) : (
                                     <div className="space-y-4">
                                         <div>
-                                            <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Customer Mobile Number (optional)</label>
-                                            <input
-                                                type="text"
-                                                value={data.mobile_number}
-                                                onChange={(e) => setData('mobile_number', e.target.value)}
-                                                placeholder="Enter customer mobile number"
-                                                className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
-                                            />
-                                        </div>
-
-                                        <div>
                                             <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Member ID (optional)</label>
                                             <input
                                                 type="text"
@@ -649,7 +672,6 @@ export default function Home({ menus, newItems, items, staffs, order }) {
                         </div>
                     </div>
                 </div>
-                <StaffModal isOpen={isStaffModalOpen} setIsOpen={setIsStaffModalOpen} onSelect={handleStaffSelect} onConfirm={handleStaffConfirm} onCancel={() => setIsStaffModalOpen(false)} title="Assign Staff" staffs={staffs} order={data} isDisabled={!data.staff_id} />
             </div>
         </>
     );

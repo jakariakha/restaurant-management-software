@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
 import { RxDashboard } from 'react-icons/rx';
-import { LuReceiptText, LuUsersRound, LuCrown, LuSettings, LuLogOut } from 'react-icons/lu';
+import { LuArchive, LuReceiptText, LuUsersRound, LuCrown, LuSettings, LuLogOut } from 'react-icons/lu';
 import { MdMenuBook, MdOutlineCategory, MdTrendingDown, MdOutlineHistory } from "react-icons/md";
 import { GoHome, GoPackage } from "react-icons/go";
 import { RxCross2 } from 'react-icons/rx';
 import { HiMenuAlt3, HiOutlineDocumentReport } from "react-icons/hi";
 import { IoChevronDown, IoChevronUp } from "react-icons/io5";
 
-import MainLayout from '../Layouts/MainLayout';
 
 const menuItems = [
   { name: "Dashboard",
@@ -21,8 +20,8 @@ const menuItems = [
     name: "Home",
     icon: <GoHome />,
     href: "/home",
-    role: ["super_admin", "admin"],
-    permissions: []
+    role: ["super_admin", "admin", "staff"],
+    permissions: ["create_order"]
   },
   {
     name: "Menus",
@@ -45,7 +44,15 @@ const menuItems = [
     role: ["super_admin", "admin", "staff"],
     permissions: ["view_item", "create_item", "edit_item", "delete_item"]
   },
-  { name: "Orders",
+  {
+    name: "Stocks",
+    icon: <LuArchive />,
+    href: "/stocks",
+    role: ["super_admin"],
+    permissions: []
+  },
+  {
+    name: "Orders",
     icon: <LuReceiptText />,
     href: "/orders",
     role: ["super_admin", "admin", "staff"],
@@ -79,7 +86,7 @@ const menuItems = [
     name: "Users",
     icon: <LuUsersRound />,
     href: "/users",
-    role: ["super_admin", "admin"],
+    role: ["super_admin", "admin", "staff"],
     permissions: ["view_staff", "create_staff", "edit_staff", "delete_staff"]
   },
   { name: "Members",
@@ -101,6 +108,8 @@ export const SidebarMenu = () => {
   const [openSubmenus, setOpenSubmenus] = useState({});
   const { url } = usePage(); // Get current URL from Inertia
   const { auth } = usePage().props;
+
+  console.log('Current URL:', auth.user.permissions);
 
   // Check if current URL matches the link
   const isActiveLink = (href) => {
@@ -134,7 +143,7 @@ export const SidebarMenu = () => {
     <>
       {!isOpen && (
         <button
-          className="lg:hidden fixed top-4 left-4 z-50 text-gray-700 focus:outline-none hover:bg-gray-100 rounded-lg p-2"
+          className="lg:hidden fixed top-4 left-4 z-11 text-gray-700 focus:outline-none hover:bg-gray-100 rounded-lg p-2"
           onClick={() => setIsOpen(true)}
         >
           <HiMenuAlt3 className="h-6 w-6" />

@@ -37,7 +37,7 @@ class MemberController extends Controller
             Log::info('Storing new member', $request->all());
             // Validate the request data
             $data = $request->validate([
-                'member_id' => ['required', 'string', 'unique:members,member_id'],
+                'member_id' => ['required', 'integer', 'unique:members,member_id'],
                 'name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'email', 'unique:members,email'],
                 'mobile_number' => ['required', 'string', 'unique:members,mobile_number'],
@@ -90,7 +90,7 @@ class MemberController extends Controller
 
             // Validate the request data
             $data = $request->validate([
-                'member_id' => ['required', 'string', 'unique:members,member_id,' . $member->id],
+                'member_id' => ['required', 'integer', 'unique:members,member_id,' . $member->id],
                 'name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'email', 'unique:members,email,' . $member->id],
                 'mobile_number' => ['required', 'string', 'unique:members,mobile_number,' . $member->id],

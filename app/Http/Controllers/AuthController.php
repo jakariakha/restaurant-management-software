@@ -31,17 +31,40 @@ class AuthController extends Controller
              // Attempt login with remember option
             if (Auth::attempt($credentials, $request->boolean('remember')))
             {
+                $request->session()->regenerate();
                 $user = Auth::user();
-                
-                if ($user->hasRole('super_admin')) {
-                    return redirect()->route('dashboard');
-                } else if ($user->hasRole('admin')) {
-                    return redirect()->route('home');
-                } else if ($user->hasRole('staff')) {
-                    return redirect()->route('orders.index');
-                } else {
-                    return redirect()->route('login')->with('error', 'Unauthorized access');
+
+                 $permissionRoutes = [
+                    'create_item' => ['items.create'],
+                    'view_item'   => ['items.index'],
+                    'update_item' => ['items.edit', 'items.update'],
+                    'delete_item' => ['items.destroy'],
+
+                    'create_order' => ['orders.create'],
+                    'view_order'   => ['orders.index'],
+                    'update_order' => ['orders.edit', 'orders.update'],
+                    'delete_order' => ['orders.destroy'],
+
+                    'create_staff' => ['users.create'],
+                    'view_staff'   => ['users.index'],
+                    'update_staff' => ['users.edit', 'users.update'],
+                    'delete_staff' => ['users.destroy'],
+                ];
+
+                $permissions = $user->getAllPermissions()->pluck('name')->toArray();
+
+                 $accessibleRoutes = collect($permissions)
+                    ->flatMap(fn($perm) => $permissionRoutes[$perm] ?? [])
+                    ->unique()
+                    ->values()
+                    ->toArray();
+
+                if (!empty($accessibleRoutes)) {
+                    return redirect()->route($accessibleRoutes[0]);
                 }
+
+                auth()->logout();
+                return redirect()->route('login')->with('error', 'Unauthorized access');
             }
         } catch (ModelNotFoundException $e) {
             return redirect()->intended('login')->with('error', 'Invalid email or password');

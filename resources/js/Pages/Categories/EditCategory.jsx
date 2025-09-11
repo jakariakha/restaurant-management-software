@@ -12,14 +12,13 @@ const formItems = [
 ]
 
 export default function EditCategory({ category }) {
-    const { data, setData, post, processing } = useForm({
+    const { data, setData, put, processing } = useForm({
         name: category.name,
-        _method: 'put'
     });
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        post('/categories/'+ category.id);
+        put('/categories/'+ category.id);
     }
 
     const isDisabled = !data.name;

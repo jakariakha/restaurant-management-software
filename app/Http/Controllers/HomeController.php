@@ -16,9 +16,9 @@ class HomeController extends Controller
     //
     public function index(Request $request)
     {
-        $filterQuery = $request->query('menu');
+        $filterQuery = $request->query('filter');
 
-        $searchQuery = $request->query('search');
+        $searchQuery = $request->query('query');
 
         $orderId = $request->query('order_id');
 
@@ -40,20 +40,11 @@ class HomeController extends Controller
         // Fetch all staff
         $staffs = User::role('staff')->get(['id', 'name']);
 
-        // Fetch order
-        $order = Order::select('id', 'staff_id', 'mobile_number', 'payment_method', 'total', 'date')
-                ->with([
-                    'staff:id,name',
-                    'orderItems:id,order_id,item_id,quantity,price,total',
-                    'orderItems.item:id,name,selling_price'
-                ]);
-
         return inertia('Home', [
             'menus' => $menus,
             'newItems' => ItemResource::collection($newItems),
             'items' => ItemResource::collection($items),
-            'staffs' => $staffs,
-            'order' => $order,
+            'staffs' => $staffs
         ]);
     }
 

@@ -111,7 +111,7 @@ export default function AddUser() {
                 <div className="mb-2 text-lg font-semibold text-gray-800">
                     <h1 className="font-bold">Personal Information</h1>
                 </div>
-                
+
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Basic Information */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -201,22 +201,22 @@ export default function AddUser() {
                     {/* Action Buttons */}
                     <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
                         <Link href="/users"
-                            className="px-8 py-3 text-gray-700 bg-gray-200 hover:bg-gray-300 rounded-md transition-colors duration-200 font-medium"
+                            className="w-full flex justify-center items-center mt-4 p-3 text-white rounded-md bg-gray-400"
                         >
                             Cancel
                         </Link>
                         <button
                             type="submit"
                             disabled={processing || isDisabled}
-                            className=" px-8 py-3 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium disabled:opacity-50"   
+                            className="mt-4 p-3 w-full text-white rounded-md bg-[#7A92FF] hover:bg-[#6B7BFF] disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center"
                         >
                             {processing ? (
                                 <span className="flex items-center gap-2">
                                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                    Adding...
+                                   Adding...
                                 </span>
                             ) : (
-                                'Add User'
+                                'Add'
                             )}
                         </button>
                     </div>

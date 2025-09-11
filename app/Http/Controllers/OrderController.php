@@ -18,21 +18,44 @@ class OrderController extends Controller
 {
 
     // Show the list of orders
-    public function index()
+    public function index(Request $request)
     {
-        $role = auth()->user()->getRoleNames()->first();
-        
-        // Fetch all orders with their related items
-        $orders = Order::with(['createdBy:id,name', 'staff:id,name', 'orderItems.item:id,name'])
-                ->when($role === 'staff', fn($q) => $q->where('staff_id', auth()->id()))
-                ->when($role === 'admin', fn($q) => $q->where('created_by', auth()->id()))
-                ->latest()
-                ->paginate(10);
+        $filter = $request->query('filter');
+        $search = $request->query('query');
+        $role   = auth()->user()->getRoleNames()->first();
 
-        return inertia('Orders/Orders', [
-            'orders' => $orders
-        ]);
+        $orders = Order::with([
+                'createdBy:id,name',
+                'staff:id,name',
+                'orderItems.item:id,name'
+            ])
+            ->when($role === 'staff', fn($q) => $q->where('staff_id', auth()->id()))
+            ->when($role === 'admin', fn($q) => $q->where('created_by', auth()->id()));
+
+            // Filtering logic
+            if ($filter === 'Date' && $search) {
+                $orders->whereDate('created_at', date('Y-m-d', strtotime($search)));
+            } elseif ($filter === 'Member ID' && $search) {
+                $orders->where('member_id', (int) $search);
+            } elseif ($filter === 'Admin Name' && $search) {
+                $orders->whereHas('createdBy', function ($q) use ($search) {
+                    $q->role('admin')
+                    ->where('name', 'LIKE', "%{$search}%");
+                });
+            } elseif ($filter === 'Staff Name' && $search) {
+                $orders->whereHas('staff', function ($q) use ($search) {
+                    $q->role('staff')
+                    ->where('name', 'LIKE', "%{$search}%");
+                });
+            }
+
+            $orders = $orders->latest()->paginate(10)->appends($request->query());
+
+            return inertia('Orders/Orders', [
+                'orders' => $orders
+            ]);
     }
+
 
     // Show the form to create a new order
     public function create(Request $request)
@@ -81,21 +104,17 @@ class OrderController extends Controller
         try {
             $createdBy = auth()->id();
 
-                        Log::info('Order creation validated data: ', $request->all());
-
             // Validate request
             $validatedData = $request->validate([
-                'mobile_number' => 'nullable|string|max:20',
+                'member_id' => 'nullable|string|max:20|exists:members,member_id',
                 'staff_id'       => 'required|exists:users,id',
                 'payment_method'  => 'required|string|in:cash,bkash,nagad,rocket,other',
                 'items'          => 'required|array|min:1',
                 'items.*.id'     => 'required|exists:items,id',
                 'items.*.quantity'=> 'required|integer|min:1',
             ]);
-
-
-
-            DB::transaction(function () use ($validatedData) {
+            
+            $order = DB::transaction(function () use ($validatedData) {
                 // Preload all item prices to avoid N+1 query
                 $itemIds = collect($validatedData['items'])->pluck('id');
                 $items = Item::whereIn('id', $itemIds)->get(['id', 'selling_price', 'cost_price'])->keyBy('id');
@@ -103,10 +122,10 @@ class OrderController extends Controller
                 // Create order first (total will be calculated later)
                 $order = Order::create([
                     'created_by'     => auth()->id(),
-                    'staff_id'        => $validatedData['staff_id'],
-                    'mobile_number' => $validatedData['mobile_number'],
-                    'payment_method'  => $validatedData['payment_method'],
-                    'total'           => 0, // temp, update after items inserted
+                    'staff_id'       => $validatedData['staff_id'],
+                    'member_id'      => $validatedData['member_id'],
+                    'payment_method' => $validatedData['payment_method'],
+                    'total'          => 0, // temp, update after items inserted
                 ]);
 
                 // Build order items array and calculate total
@@ -136,9 +155,14 @@ class OrderController extends Controller
 
                 // Update order total
                 $order->update(['total' => $orderTotal]);
+
+                return $order;
             });
 
-            return redirect()->route('home')->with('success', 'Order created successfully');
+            return back()->with([
+                'success' => 'Order created successfully',
+                'order_id' => $order->id,
+            ]);
 
         } catch (ValidationException $e) {
             Log::error('Order Validation Error: ' . $e->getMessage());
@@ -166,7 +190,7 @@ class OrderController extends Controller
     // Edit an existing order
     public function edit($id)
     {
-        $order = Order::select('id', 'staff_id', 'mobile_number', 'payment_method', 'total')
+        $order = Order::select('id', 'staff_id', 'payment_method', 'total')
                 ->with([
                     'staff:id,name',
                     'orderItems:id,order_id,item_id,quantity,total',
@@ -188,7 +212,6 @@ class OrderController extends Controller
 
             // Validate request
             $validatedData = $request->validate([
-                'mobile_number' => 'nullable|string|max:20',
                 'staff_id'       => 'required|exists:users,id',
                 'payment_method'  => 'required|string|in:cash,bkash,nagad,rocket,other',
                 'items'          => 'required|array|min:1',

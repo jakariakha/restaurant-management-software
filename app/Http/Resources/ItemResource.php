@@ -17,7 +17,7 @@ class ItemResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'image' => $this->image,
+            'image' => $this->image ? url('/private/' . $this->image) : null,
             'menu' => $this->menu ? $this->menu->name : 'N/A',
             'category' => $this->category ? $this->category->name : 'N/A',
             'cost_price' => $this->cost_price,

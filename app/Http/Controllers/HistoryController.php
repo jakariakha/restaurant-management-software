@@ -8,9 +8,16 @@ use Illuminate\Http\Request;
 class HistoryController extends Controller
 {
     // Display history
-    public function index()
+    public function index(Request $request)
     {
+        $search = $request->query('search');
+
         $histories = History::with(['user:id,name'])
+            ->when($search, function ($query, $search) {
+                $query->whereHas('user', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%");
+                });
+            })
             ->latest()
             ->paginate(10);
 

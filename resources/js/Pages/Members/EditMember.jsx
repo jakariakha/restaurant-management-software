@@ -7,7 +7,7 @@ import MainLayout from "../Layouts/MainLayout";
 import { UpdateButton } from "../Components/UpdateButton";
 
 const formItems = [
-    { id: 0, label: 'Member ID', name: 'member_id', type: 'text', placeholder: 'Enter member ID' },
+    { id: 0, label: 'Member ID', name: 'member_id', type: 'number', placeholder: 'Enter member ID' },
     { id: 1, label: 'Name', name: 'name', type: 'text', placeholder: 'Enter name' },
     { id: 2, label: 'Email Address', name: 'email', type: 'email', placeholder: 'Enter email address' },
     { id: 3, label: 'Mobile Number', name: 'mobile_number', type: 'tel', placeholder: 'Enter mobile number' },
@@ -29,18 +29,12 @@ export default function EditMember({ member }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        put(`/members/${member.id}`, {
-            onError: (status) => {
-                if (status === 429) {
-                    toast.error('Too many login attempts. Please try again later.');
-                }
-            }
-        });
+        put(`/members/${member.id}`);
 
     };
 
     const isDisabled = !data.member_id
-    !data.name
+        || !data.name
         || !data.email
         || !data.mobile_number
         || !data.address
@@ -96,7 +90,7 @@ export default function EditMember({ member }) {
                     <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
                         <Link
                             href="/members"
-                            className="flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400"
+                            className="w-full flex justify-center items-center mt-4 p-3 text-white rounded-md bg-gray-400"
                         >
                             Cancel
                         </Link>

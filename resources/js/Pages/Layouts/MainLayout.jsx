@@ -11,6 +11,7 @@ export default function MainLayout({ children, title }) {
     console.log('Flash messages:', flash);
     // console.log('Auth user:', auth.user);
     useEffect(() => {
+        document.title = title;
         if (!auth.user) {
             router.visit('/login', { replace: true });
             return;
@@ -39,7 +40,7 @@ export default function MainLayout({ children, title }) {
 
                 {/* Content Area */}
                 <div className="flex-1 flex flex-col lg:ml-64">
-                    <header className="fixed top-0 left-0 right-0 bg-white p-3 shadow-md">
+                    <header className="fixed top-0 left-0 right-0 z-10 bg-white p-3 shadow-md">
                         <div className="flex items-center justify-between">
                             <h1 className="text-2xl font-semibold text-gray-800 ml-13 lg:ml-0">{title}</h1>
                             {auth.user && (

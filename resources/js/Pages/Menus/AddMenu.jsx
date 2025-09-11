@@ -17,13 +17,7 @@ export default function AddMenu() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        post('/menus', {
-            onError: (status) => {
-                if (status === 429) {
-                    toast.error('Too many login attempts. Please try again later.');
-                }
-            }
-        });
+        post('/menus');
     }
 
     const isDisabled = !data.name;

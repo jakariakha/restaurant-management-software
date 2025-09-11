@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('member_id')->nullable()->constrained('members')->nullOnDelete();
+            $table->foreignId('member_id')->nullable()->constrained('members', 'member_id')->nullOnDelete();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('staff_id')->nullable()->constrained('users')->nullOnDelete();
             $table->decimal('total', 10, 2)->default(0);

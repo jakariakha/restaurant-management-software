@@ -40,6 +40,7 @@ class HandleInertiaRequests extends Middleware
                     'success' => fn () => $request->session()->pull('success'),
                     'error' => fn () => $request->session()->pull('error'),
                 ],
+                'order_id' => fn () => $request->session()->get('order_id'),
                 'auth' => $request->route()->uri !== 'install' ? [
                     'user' => [
                         'name' => $request->user() ? $request->user()->name : null,

@@ -2,6 +2,7 @@ import { Link, router } from "@inertiajs/react";
 import { useState, useRef, useEffect, use } from "react";
 import { FiEdit, FiTrash2, FiInfo } from "react-icons/fi";
 import { IoReceiptOutline } from "react-icons/io5";
+import { LuSlidersHorizontal } from "react-icons/lu";
 import { useReactToPrint } from "react-to-print";
 
 import MainLayout from "../Layouts/MainLayout";
@@ -29,7 +30,7 @@ export default function Orders({ orders }) {
             });
         }
     };
-    
+
 
     const receiptRef = useRef();
     const handlePrint = useReactToPrint({
@@ -48,14 +49,33 @@ export default function Orders({ orders }) {
         setSelectedItem(null);
     };
 
-    console.log('Selected Order for Receipt:', selectedOrder);
+    // console.log('Selected Order for Receipt:', selectedOrder);
+
+    const [showFilters, setShowFilters] = useState(false);
+    const filterOptions = ["Date", "Member ID", "Admin Name", "Staff Name"];
+    const filterType = {
+        "Date": "date",
+        "Member ID": "number",
+        "Admin Name": "text",
+        "Staff Name": "text"
+    };
+
+    const [showSearchField, setShowSearchField] = useState(false);
+
+    const [selectedFilter, setSelectedFilter] = useState(null);
+
+    const [searchTerm, setSearchTerm] = useState("");
+
+    const handleSearch = (searchTerm) => {
+        router.get('/orders', { filter: selectedFilter, query: searchTerm }, { preserveState: true, replace: true });
+    }
 
     return (
         <>
-        {/* Hidden receipt (only shown for print) */}
-      <div className="hidden">
-        <OrderReceipt ref={receiptRef} order={selectedOrder} />
-      </div>
+            {/* Hidden receipt (only shown for print) */}
+            <div className="hidden">
+                <OrderReceipt ref={receiptRef} order={selectedOrder} />
+            </div>
 
             <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -67,18 +87,62 @@ export default function Orders({ orders }) {
                                 <p className="text-gray-600 mt-1">Manage your orders efficiently</p>
                             </div>
 
+                            {showSearchField && (
+                                <div className="flex items-center mt-4 sm:mt-0">
+                                    <input
+                                        type={filterType[selectedFilter] || 'text'}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        placeholder="Search orders..."
+                                        className="w-full sm:w-64 px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                    <button
+                                        type="button"
+                                        className="ml-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium"
+                                        onClick={() => handleSearch(searchTerm)}
+                                    >
+                                        Search
+                                    </button>
+                                </div>
+                            )}
+
                             <div className="flex items-center gap-3">
+                                <div className="relative">
+                                    <button
+                                        onClick={() => { setShowFilters(!showFilters); setShowSearchField(false); }}
+                                        className="p-3 bg-white border border-gray-300 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200"
+                                    >
+                                        <LuSlidersHorizontal className="w-5 h-5 text-gray-600" />
+                                    </button>
+
+                                    {showFilters && (
+                                        <div className="absolute mt-2 sm:top-0 sm:right-full sm:mr-2 w-48 bg-white border border-gray-300 rounded-xl shadow-lg p-4 z-10">
+                                            {filterOptions.map((option) => (
+                                                <button
+                                                    key={option}
+                                                    className="w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition"
+                                                    onClick={() => {
+                                                        setShowFilters(!showFilters);
+                                                        setSelectedFilter(option);
+                                                        setShowSearchField(true);
+                                                    }}
+                                                >
+                                                    {option}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
 
                                 {/* Add Item Button */}
-                                <Link
-                                    href="/home"
-                                    className="inline-flex items-center gap-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium"
-                                >
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                                    </svg>
-                                    Add Order
-                                </Link>
+                                    <Link
+                                        href="/home"
+                                        className="inline-flex items-center gap-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium"
+                                    >
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                        </svg>
+                                        Add Order
+                                    </Link>
                             </div>
                         </div>
                     </div>
@@ -108,7 +172,12 @@ export default function Orders({ orders }) {
 
                                 {/* Action Buttons */}
                                 <div className="flex flex-wrap gap-2 mt-2">
-                                    <button onClick={() => { setSelectedOrder(order); handleOrderChange(); }} className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md">
+                                    <button onClick={() => { setSelectedOrder({
+                                        id: order.id,
+                                        created_at: order.created_at,
+                                        order_items: order.order_items,
+                                        total: order.total,
+                                    }); handleOrderChange(); }} className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md">
                                         <IoReceiptOutline className="w-4 h-4" />
                                         Receipt
                                     </button>

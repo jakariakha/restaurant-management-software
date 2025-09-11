@@ -6,7 +6,6 @@ import MainLayout from "../Layouts/MainLayout";
 import { ConfirmationModal } from "../Components/ConfirmationModal";
 
 export default function Items({ items }) {
-    console.log('Items:', items);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
 

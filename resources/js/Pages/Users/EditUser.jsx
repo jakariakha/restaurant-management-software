@@ -225,7 +225,7 @@ export default function EditUser({ user }) {
                     {/* Action Buttons */}
                     <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
                         <Link href="/users"
-                            className="flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400"
+                            className="w-full flex justify-center items-center mt-4 p-3 text-white rounded-md bg-gray-400"
                         >
                             Cancel
                         </Link>

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Http\Resources\ItemResource;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ItemController extends Controller
@@ -68,18 +69,9 @@ class ItemController extends Controller
 
             // Handle image upload if provided
             if ($request->hasFile('image')) {
-                $image = $request->file('image');
-                $filename = time() . '_' . $image->getClientOriginalName();
-                $destinationPath = public_path('images/items');
-                
-                // Create folder if not exists
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0755, true);
-                }
+                $imagePath = $request->file('image')->store('images/items', 'private');
 
-                $image->move($destinationPath, $filename);
-
-                $itemData['image'] = 'images/items/' . $filename; // Save relative path
+                $itemData['image'] = $imagePath;
             } else {
                 $itemData['image'] = null;
             }
@@ -163,19 +155,14 @@ class ItemController extends Controller
              // Update image if new file uploaded
             if ($request->hasFile('image')) {
                 // Delete old image if exists
-                if ($item->image && file_exists(public_path($item->image))) {
-                    unlink(public_path($item->image));
+                if ($item->image && Storage::disk('private')->exists($item->image)) {
+                    Storage::disk('private')->delete($item->image);
                 }
 
-                $image = $request->file('image');
-                $filename = time() . '_' . $image->getClientOriginalName();
-                $destinationPath = public_path('images/items');
-
-                // Move new image
-                $image->move($destinationPath, $filename);
+                $imagePath = $request->file('image')->store('images/items', 'private');
 
                 // Save relative path to DB
-                $item->image = 'images/items/' . $filename;
+                $item->image = $imagePath;
             }
 
             // Save the item

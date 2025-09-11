@@ -32,6 +32,12 @@ export default function Histories({ histories }) {
         setSelectedItem(null);
     };
 
+    const [searchTerm, setSearchTerm] = useState("");
+
+    const handleSearch = (searchTerm) => {
+        router.get('/histories', { search: searchTerm }, { preserveState: true, replace: true });
+    }
+
     return (
         <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -42,12 +48,23 @@ export default function Histories({ histories }) {
                             <h1 className="text-3xl font-bold text-gray-900">Histories Management</h1>
                             <p className="text-gray-600 mt-1">Manage your histories efficiently</p>
                         </div>
-
-
+                        <div className="flex items-center mt-4 sm:mt-0">
+                            <input
+                                type='text'
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                placeholder="Search histories..."
+                                className="w-full sm:w-64 px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                            <button
+                                type="button"
+                                className="ml-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium"
+                                onClick={() => handleSearch(searchTerm)}
+                            >
+                                Search
+                            </button>
+                        </div>
                     </div>
                 </div>
-
-
 
                 {/* Mobile View */}
                 <div className="sm:hidden space-y-4">
@@ -141,8 +158,7 @@ export default function Histories({ histories }) {
                         </table>
                     </div>
                 </div>
-
-
+                
                 {/* Pagination */}
                 <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
                     <div className="text-sm text-gray-700">

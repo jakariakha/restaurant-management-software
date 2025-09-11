@@ -116,7 +116,7 @@ export default function EditItem({ item, menus, categories }) {
                             ))}
                         </div>
                         <div className="flex justify-center space-x-5">
-                            <Link href="/items" className="flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400">Cancel</Link>
+                            <Link href="/items" className="w-full flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400">Cancel</Link>
                             <UpdateButton processing={processing} isDisabled={isDisabled} />
                         </div>
                     </form>

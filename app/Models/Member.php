@@ -9,6 +9,7 @@ class Member extends Model
 {
     //
     protected $fillable = [
+        'id',
         'member_id',
         'name',
         'email',

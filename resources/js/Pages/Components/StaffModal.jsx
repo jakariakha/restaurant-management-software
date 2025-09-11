@@ -1,8 +1,20 @@
 import React from "react";
 
-export const StaffModal = ({ isOpen, setIsOpen, onSelect, onConfirm, onCancel, title, staffs, order, isDisabled }) => {
+export const StaffModal = ({ isOpen, setIsOpen, onSelect, selectedStaffId, onConfirm, onCancel, title, staffs, order, isDisabled }) => {
     console.log('StaffModal order:', order);
     if (!isOpen) return null;
+
+    const handleChange = (e) => {
+        const selectedValue = e.target.value;
+
+        if (!selectedValue) {
+            onSelect(null);
+            return;
+        }
+
+        const selectedStaff = staffs.find(staff => staff.id === parseInt(selectedValue));
+        if (selectedStaff) onSelect(selectedStaff);
+    }
     
     return (
         <div className="fixed inset-0 backdrop-blur-sm bg-black/50 flex items-center justify-center z-50">
@@ -23,18 +35,11 @@ export const StaffModal = ({ isOpen, setIsOpen, onSelect, onConfirm, onCancel, t
                 {/* Title */}
                 <h2 className="text-xl font-bold text-gray-900 text-center mb-2">{title}</h2>
 
-                {/* Message */}
-                <div className="relative mb-4">
+                {/* Staff select */}
+                <div className="relative">
                     <select
-                        // value={data[item.name]}
-                        // onChange={(e) => { setData(item.name, e.target.value); setError(item.name, null); }}
-                         onChange={(e) => {
-                            const selectedStaff = staffs.find(staff => staff.id == e.target.value);
-                            if (selectedStaff) {
-                                onSelect(selectedStaff);
-                            }
-                        }}
-                        
+                        value={selectedStaffId || ""}
+                        onChange={handleChange}
                         className="w-full px-4 pr-8 py-3 border border-gray-300 bg-gray-50 rounded-md"
                     >
                         <option value="">Select a staff</option>
@@ -50,7 +55,7 @@ export const StaffModal = ({ isOpen, setIsOpen, onSelect, onConfirm, onCancel, t
                 </div>
 
                 {/* Action buttons */}
-                <div className="flex gap-3 mt-15">
+                <div className="flex gap-3 mt-5">
                     <button
                         onClick={onCancel || (() => setIsOpen(false))}
                         className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors"
