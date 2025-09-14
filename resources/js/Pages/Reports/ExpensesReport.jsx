@@ -6,6 +6,7 @@ import autoTable from "jspdf-autotable";
 
 import MainLayout from "../Layouts/MainLayout";
 import { Pagination } from "../Components/Pagination";
+import toast from "react-hot-toast";
 
 export default function ExpensesReport({ expensesData }) {
   const [startDate, setStartDate] = useState(expensesData?.startDate ?? "");
@@ -22,12 +23,8 @@ export default function ExpensesReport({ expensesData }) {
   ];
 
   const applyDateRange = () => {
-    if (!startDate || !endDate) {
-      alert("Please select both start and end dates.");
-      return;
-    }
     if (new Date(startDate) > new Date(endDate)) {
-      alert("Start date cannot be later than end date.");
+      toast.error("Start date cannot be later than end date.");
       return;
     }
     setIsApplying(true);
