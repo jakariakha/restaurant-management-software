@@ -22,8 +22,8 @@ class AuthController extends Controller
     {
         // Minimal login validation
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+            'email' => 'required|email',
+            'password' => 'required|string|min:8|max:16',
         ]);
 
         try {
@@ -32,7 +32,7 @@ class AuthController extends Controller
             {
                 $request->session()->regenerate();
                 $user = Auth::user();
-                
+
                 // Determine accessible routes based on permissions
                 $accessibleRoutes = getAccessibleRoutes();
 

@@ -8,7 +8,7 @@ const formItems = [
     { label: 'Super Admin Email', name: 'email', type: 'email', placeholder: 'Enter super admin email' },
     { label: 'Super Admin Mobile Number', name: 'mobile', placeholder: 'Enter super admin mobile number' },
     { label: 'Super Admin Address', name: 'address', placeholder: 'Enter super admin address' },
-    { label: 'Password', name: 'password', type: 'password', placeholder: 'Enter password (min 8 characters)' },
+    { label: 'Password', name: 'password', type: 'password', placeholder: 'Enter password (8-16 characters)' },
     { label: 'Confirm Password', name: 'password_confirmation', type: 'password', placeholder: 'Confirm password' },
 ]
 
@@ -44,7 +44,7 @@ export default function Index() {
         }
     }, [flash]);
 
-    const isDisabled = data.name.trim() === '' || data.email.trim() === '' || data.mobile.trim() === '' || data.address.trim() === '' || data.password.length < 8 || data.password !== data.password_confirmation;
+    const isDisabled = data.name.trim() === '' || data.email.trim() === '' || data.mobile.trim() === '' || data.address.trim() === '' || data.password.length < 8 || data.password.length > 16 || data.password !== data.password_confirmation;
 
     return (
         <div className="min-h-screen p-8 flex items-center justify-center bg-gray-50">
