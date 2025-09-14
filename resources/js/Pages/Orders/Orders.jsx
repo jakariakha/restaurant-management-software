@@ -1,9 +1,10 @@
 import { Link, router } from "@inertiajs/react";
-import { useState, useRef, useEffect, use } from "react";
+import { useState, useRef, useEffect } from "react";
 import { FiEdit, FiTrash2, FiInfo } from "react-icons/fi";
 import { IoReceiptOutline } from "react-icons/io5";
 import { LuSlidersHorizontal } from "react-icons/lu";
 import { useReactToPrint } from "react-to-print";
+import { usePage } from "@inertiajs/react";
 
 import MainLayout from "../Layouts/MainLayout";
 import { OrderReceipt } from "./OrderReceipt";
@@ -12,6 +13,8 @@ import { Pagination } from "../Components/Pagination";
 
 
 export default function Orders({ orders }) {
+    const { auth } = usePage().props;
+    console.log(auth);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
 

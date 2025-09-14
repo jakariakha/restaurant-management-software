@@ -29,7 +29,8 @@
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
-            "app/Helpers/DateRangeHelper.php"
+            "app/Helpers/DateRangeHelper.php",
+            "app/Helpers/PermissionHelper.php"
         ]
     },
     "autoload-dev": {
