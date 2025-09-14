@@ -11,8 +11,9 @@ import { OrderSuccessModal } from "./Components/OrderSuccessModal";
 import { OrderReceipt } from "./Orders/OrderReceipt";
 
 export default function Home({ menus, newItems, items, staffs }) {
-    const { flash} = usePage().props;
+    const { flash } = usePage().props;
     const { data, setData, post, processing, reset } = useForm({
+        customer_mobile: '',
         member_id: '',
         items: [],
         payment_method: '',
@@ -29,7 +30,6 @@ export default function Home({ menus, newItems, items, staffs }) {
     const [newItemsScrollRef, setNewItemsScrollRef] = useState(null);
 
     const [order, setOrder] = useState(null);
-
 
     const addToCart = (item) => {
         const existingItem = cart.find(cartItem => cartItem.id === item.id);
@@ -50,8 +50,6 @@ export default function Home({ menus, newItems, items, staffs }) {
             setCart([...cart, newItem]);
         }
     };
-
-    console.log("cart", cart);
 
     const removeFromCart = (id) => {
         setCart(cart.filter(item => item.id !== id));
@@ -107,7 +105,7 @@ export default function Home({ menus, newItems, items, staffs }) {
         }
     };
 
-    // 
+    // Order success modal logic
     const [isOrderSuccessModalOpen, setIsOrderSuccessModalOpen] = useState(false);
 
     // Assign staff modal logic
@@ -139,8 +137,10 @@ export default function Home({ menus, newItems, items, staffs }) {
                 }
                 const orderId = page.props.order_id;
                 const currentCart = [...cart];
+                const customerMobile = data.customer_mobile;
                 setOrder({
                     id: orderId,
+                    customer_mobile: customerMobile,
                     order_items: currentCart,
                     total: getTotalPrice(currentCart),
                 });
@@ -154,7 +154,6 @@ export default function Home({ menus, newItems, items, staffs }) {
             },
             onError: (error) => {
                 toast.error(error.error)
-                console.error("Error submitting order:", error);
             }
         });
     };
@@ -229,9 +228,7 @@ export default function Home({ menus, newItems, items, staffs }) {
 
         return () => clearTimeout(timeout);
     }, [filterQuery]);
-
-
-
+    
     return (
         <>
 
@@ -249,7 +246,7 @@ export default function Home({ menus, newItems, items, staffs }) {
                     value={searchQuery}
                     onChange={(e) => handleSearchQuery(e.target.value)}
                     placeholder="Search..."
-                    className="w-full lg:w-98 px-3 py-2 border border-gray-300 rounded-md"
+                    className="w-full max-w-sm px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
             </div>
             <div className="min-h-screen bg-gray-50">
@@ -296,6 +293,16 @@ export default function Home({ menus, newItems, items, staffs }) {
                                         </div>
                                     ) : (
                                         <div className="space-y-3">
+                                            <div>
+                                                <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Customer Mobile (optional)</label>
+                                                <input
+                                                    type="tel"
+                                                    value={data.customer_mobile}
+                                                    onChange={(e) => setData('customer_mobile', e.target.value)}
+                                                    placeholder="Customer Mobile"
+                                                    className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
+                                                />
+                                            </div>
                                             <div>
                                                 <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Member ID (optional)</label>
                                                 <input
@@ -589,6 +596,16 @@ export default function Home({ menus, newItems, items, staffs }) {
                                 ) : (
                                     <div className="space-y-4">
                                         <div>
+                                            <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Customer Mobile (optional)</label>
+                                            <input
+                                                type="tel"
+                                                value={data.customer_mobile}
+                                                onChange={(e) => setData('customer_mobile', e.target.value)}
+                                                placeholder="Customer Mobile"
+                                                className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
+                                            />
+                                        </div>
+                                        <div>
                                             <label htmlFor="customer-mobile" className="block text-sm font-medium text-gray-700 mb-1">Member ID (optional)</label>
                                             <input
                                                 type="text"
@@ -597,6 +614,9 @@ export default function Home({ menus, newItems, items, staffs }) {
                                                 placeholder="Member ID"
                                                 className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
                                             />
+                                        </div>
+                                        <div className="flex items-center justify-end">
+                                            <button onClick={clearCart} className="text-red-500 hover:text-red-700">Remove all</button>
                                         </div>
                                         {cart.map(item => (
                                             <div key={item.id} className="bg-gray-50 rounded-xl p-4 border border-gray-100">

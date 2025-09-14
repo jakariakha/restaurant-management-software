@@ -5,9 +5,9 @@ import { IoReceiptOutline } from "react-icons/io5";
 
 import MainLayout from "./Layouts/MainLayout";
 import { ConfirmationModal } from "./Components/ConfirmationModal";
+import { Pagination } from "./Components/Pagination";
 
 export default function Histories({ histories }) {
-    console.log('Orders:', histories);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedHistory, setSelectedHistory] = useState(null);
 
@@ -35,7 +35,12 @@ export default function Histories({ histories }) {
     const [searchTerm, setSearchTerm] = useState("");
 
     const handleSearch = (searchTerm) => {
-        router.get('/histories', { search: searchTerm }, { preserveState: true, replace: true });
+        if (!searchTerm.trim()) {
+            router.get('/histories', {}, { preserveState: true, replace: true });
+            return;
+        }
+        
+        router.get('/histories', { user: searchTerm.toLowerCase().replace(/\s+/g, '_') }, { preserveState: true, replace: true });
     }
 
     return (
@@ -160,44 +165,7 @@ export default function Histories({ histories }) {
                 </div>
                 
                 {/* Pagination */}
-                <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <div className="text-sm text-gray-700">
-                        Showing <span className="font-medium">{histories.from}</span> to <span className="font-medium">{histories.to}</span> of{' '}
-                        <span className="font-medium">{histories.total}</span> results
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        {histories.prev_page_url ? (
-                            <Link
-                                href={histories.prev_page_url}
-                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                            >
-                                Previous
-                            </Link>
-                        ) : (
-                            <span className="px-4 py-2 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg cursor-not-allowed">
-                                Previous
-                            </span>
-                        )}
-
-                        <span className="px-3 py-2 text-sm text-gray-700">
-                            Page {histories.current_page} of {histories.last_page}
-                        </span>
-
-                        {histories.next_page_url ? (
-                            <Link
-                                href={histories.next_page_url}
-                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                            >
-                                Next
-                            </Link>
-                        ) : (
-                            <span className="px-4 py-2 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg cursor-not-allowed">
-                                Next
-                            </span>
-                        )}
-                    </div>
-                </div>
+                <Pagination values={histories} />
             </div>
 
             {/* Confirmation Modal */}

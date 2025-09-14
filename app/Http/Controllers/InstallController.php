@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Artisan;
 use Spatie\Permission\Models\Permission;
@@ -44,16 +43,7 @@ class InstallController extends Controller
             // Check DB connection (using .env config)
             DB::connection()->getPdo();
 
-
-            // Run SQL from exported schema.sql file
-            // $sqlFile = storage_path('app/schema.sql');
-            // if (!File::exists($sqlFile)) {
-            //     return redirect()->back()->with('error', 'schema.sql file not found.');
-            // }
-
-            // $sql = File::get($sqlFile);
-            // DB::unprepared($sql);
-
+            // Run migrations
             Artisan::call('migrate:fresh', ['--force' => true]);
 
             // Create roles
@@ -107,7 +97,6 @@ class InstallController extends Controller
         } catch (ValidationException $e) {
             return redirect()->back()->with('error', 'Installation failed: ' . $e->getMessage());
         } catch (Exception $e) {
-            Log::error('Installation error: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Installation failed: ' . $e->getMessage());
         }
     }

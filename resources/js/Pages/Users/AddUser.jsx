@@ -208,7 +208,7 @@ export default function AddUser() {
                         <button
                             type="submit"
                             disabled={processing || isDisabled}
-                            className="mt-4 p-3 w-full text-white rounded-md bg-[#7A92FF] hover:bg-[#6B7BFF] disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center"
+                            className="w-full mt-4 p-3 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 py-3 rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium disabled:opacity-50"
                         >
                             {processing ? (
                                 <span className="flex items-center gap-2">

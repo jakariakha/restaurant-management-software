@@ -6,9 +6,9 @@ import { IoReceiptOutline } from "react-icons/io5";
 
 import MainLayout from "../Layouts/MainLayout";
 import { ConfirmationModal } from "../Components/ConfirmationModal";
+import { Pagination } from "../Components/Pagination";
 
 export default function Expenses({ expenses }) {
-    console.log('Expenses:', expenses);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedExpense, setSelectedExpense] = useState(null);
 
@@ -158,44 +158,7 @@ export default function Expenses({ expenses }) {
 
 
                 {/* Pagination */}
-                <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <div className="text-sm text-gray-700">
-                        Showing <span className="font-medium">{expenses.from}</span> to <span className="font-medium">{expenses.to}</span> of{' '}
-                        <span className="font-medium">{expenses.total}</span> results
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        {expenses.prev_page_url ? (
-                            <Link
-                                href={expenses.prev_page_url}
-                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                            >
-                                Previous
-                            </Link>
-                        ) : (
-                            <span className="px-4 py-2 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg cursor-not-allowed">
-                                Previous
-                            </span>
-                        )}
-
-                        <span className="px-3 py-2 text-sm text-gray-700">
-                            Page {expenses.current_page} of {expenses.last_page}
-                        </span>
-
-                        {expenses.next_page_url ? (
-                            <Link
-                                href={expenses.next_page_url}
-                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                            >
-                                Next
-                            </Link>
-                        ) : (
-                            <span className="px-4 py-2 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg cursor-not-allowed">
-                                Next
-                            </span>
-                        )}
-                    </div>
-                </div>
+                <Pagination values={expenses} />
             </div>
 
             {/* Confirmation Modal */}

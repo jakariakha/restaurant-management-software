@@ -2,54 +2,39 @@ import { Link, useForm } from "@inertiajs/react";
 import MainLayout from "../Layouts/MainLayout";
 
 export default function EditOrder({ order }) {
-  console.log(order);
-  const { data, setData, processing } = useForm({
-    mobile_number: order.mobile_number,
+  // Form data: only send what backend needs
+  const { data, setData, put, processing } = useForm({
+    customer_mobile: order.customer_mobile,
     payment_method: order.payment_method,
-    status: order.status,
     order_items: order.order_items.map((i) => ({
-      id: i.id,
-      item_id: i.item.id,
-      name: i.item.name, // Add name here
-      quantity: i.quantity,
-      price: i.item.selling_price,
-      total: i.total,
+      id: i.id,              // pivot row id
+      item_id: i.item.id,    // product id
+      quantity: i.quantity,  // editable
     })),
   });
 
-  // Remove item from order
-  const removeFromCart = (id) => {
-    setData({
-      ...data,
-      order_items: data.order_items.filter((item) => item.id !== id),
-    });
-  };
-
   // Update item quantity
   const updateQuantity = (id, quantity) => {
-    if (quantity <= 0) {
-      removeFromCart(id);
-    } else {
       setData({
         ...data,
         order_items: data.order_items.map((item) =>
           item.id === id ? { ...item, quantity } : item
         ),
       });
-    }
   };
 
+  // Submit updated order
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log('Submitting order:', data);
-    // put(`/orders/${order.id}`);
+    console.log(data);
+    put(`/orders/${order.id}`);
   };
 
-  // Calculate total
-  const total = data.order_items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
+  // Calculate total using original item prices
+  const total = data.order_items.reduce((sum, oi) => {
+    const original = order.order_items.find((o) => o.id === oi.id);
+    return sum + (original?.item.selling_price || 0) * oi.quantity;
+  }, 0);
 
   return (
     <form
@@ -63,14 +48,14 @@ export default function EditOrder({ order }) {
       </div>
 
       {/* Staff & Customer Info */}
-      <div className="grid grid-cols-1 sm:gap-cols-2 gap-4 text-gray-700">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-gray-700">
         <div>
           <span className="font-semibold">Customer Mobile:</span>
           <input
             type="text"
-            value={data.mobile_number}
-            onChange={(e) => setData("mobile_number", e.target.value)}
-            className="ml-2 border rounded px-2 py-1 w-full"
+            value={data.customer_mobile || ''}
+            onChange={(e) => setData("customer_mobile", e.target.value)}
+            className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
           />
         </div>
         <div>
@@ -78,13 +63,13 @@ export default function EditOrder({ order }) {
           <select
             value={data.payment_method}
             onChange={(e) => setData("payment_method", e.target.value)}
-            className="ml-2 border rounded px-2 py-1 w-full"
+            className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
           >
             <option value="cash">Cash</option>
             <option value="bkash">Bkash</option>
             <option value="nagad">Nagad</option>
             <option value="rocket">Rocket</option>
-            <option value="other">Other</option>
+            <option value="others">Others</option>
           </select>
         </div>
         <div>
@@ -92,73 +77,58 @@ export default function EditOrder({ order }) {
         </div>
       </div>
 
-      <div>
-          <span className="font-semibold">Search Item</span>
-          <input
-            type="text"
-            className="ml-2 border rounded px-2 py-1 w-full"
-            placeholder="Search by item name"
-          />
-        </div>
-
       {/* Order Items Table */}
       <div className="space-y-3 overflow-x-auto">
-        {data.order_items.map((item) => (
-          <div key={item.id} className="bg-gray-50 rounded-lg p-3">
-            <h3 className="font-semibold text-gray-900 text-sm mb-1">{item.name}</h3>
-            <p className="text-xs text-gray-600 mb-2">৳{item.price} each</p>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center bg-white rounded border">
-                <button
-                  type="button"
-                  onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                  className="w-7 h-7 flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded-l text-sm"
-                >
-                  -
-                </button>
-                <span className="px-2 py-1 text-xs font-medium">{item.quantity}</span>
-                <button
-                  type="button"
-                  onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                  className="w-7 h-7 flex items-center justify-center text-white bg-[#6B7DFF] hover:bg-[#8297ff] rounded-r text-sm"
-                >
-                  +
-                </button>
-              </div>
-              <div className="text-right">
-                <p className="font-semibold text-sm">৳{item.price * item.quantity}</p>
-                <button
-                  type="button"
-                  onClick={() => removeFromCart(item.id)}
-                  className="text-red-500 text-xs hover:text-red-700 font-medium"
-                >
-                  Remove
-                </button>
+        {data.order_items.map((oi) => {
+          // Reference original item for display purposes
+          const original = order.order_items.find((o) => o.id === oi.id);
+
+          return (
+            <div key={oi.id} className="bg-gray-50 rounded-lg p-3">
+              <h3 className="font-semibold text-gray-900 text-sm mb-1">{original.item.name}</h3>
+              <p className="text-xs text-gray-600 mb-2">৳{original.item.selling_price} each</p>
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center bg-white rounded border">
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(oi.id, oi.quantity - 1)}
+                    className="w-7 h-7 flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded-l text-sm"
+                  >
+                    -
+                  </button>
+                  <span className="px-2 py-1 text-xs font-medium">{oi.quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(oi.id, oi.quantity + 1)}
+                    className="w-7 h-7 flex items-center justify-center text-white bg-[#6B7DFF] hover:bg-[#8297ff] rounded-r text-sm"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Footer */}
-      <div className="flex flex-col md:flex-row justify-between items-center mt-4 space-y-4 md:space-y-0 md:space-x-4">
-        <div className="text-gray-800 font-bold text-lg">Total: ৳{total}</div>
-        <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4 w-full md:w-auto">
+        <div className="mb-5 text-gray-800 font-bold text-lg">Total: ৳{total}</div>
+        <div className="flex justify-center space-x-5">
           <Link
             href="/orders"
-            className="flex justify-center items-center p-3 w-full md:w-40 text-white rounded-md bg-gray-400 hover:bg-gray-500 transition"
+            className="w-64 flex justify-center items-center p-3 text-white rounded-md bg-gray-400 transition"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={processing}
-            className="w-full md:w-40 p-3 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white rounded-lg hover:shadow-lg hover:scale-105 transition-all font-medium"
+            className="w-64 p-3 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white rounded-lg hover:shadow-lg hover:scale-105 transition-all font-medium"
           >
             {processing ? "Updating..." : "Update"}
           </button>
         </div>
-      </div>
     </form>
   );
 }

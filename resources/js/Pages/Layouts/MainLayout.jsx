@@ -8,8 +8,7 @@ import { SidebarMenu } from "../Components/SidebarMenu";
 
 export default function MainLayout({ children, title }) {
     const { flash, auth } = usePage().props;
-    console.log('Flash messages:', flash);
-    // console.log('Auth user:', auth.user);
+    
     useEffect(() => {
         document.title = title;
         if (!auth.user) {

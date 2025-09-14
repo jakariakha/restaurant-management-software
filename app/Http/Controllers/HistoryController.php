@@ -10,12 +10,12 @@ class HistoryController extends Controller
     // Display history
     public function index(Request $request)
     {
-        $search = $request->query('search');
+        $user = $request->query('user');
 
         $histories = History::with(['user:id,name'])
-            ->when($search, function ($query, $search) {
-                $query->whereHas('user', function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%");
+            ->when($user, function ($query, $user) {
+                $query->whereHas('user', function ($q) use ($user) {
+                    $q->where('name', 'like', "%{$user}%");
                 });
             })
             ->latest()

@@ -8,10 +8,10 @@ import { useReactToPrint } from "react-to-print";
 import MainLayout from "../Layouts/MainLayout";
 import { OrderReceipt } from "./OrderReceipt";
 import { ConfirmationModal } from "../Components/ConfirmationModal";
+import { Pagination } from "../Components/Pagination";
 
 
 export default function Orders({ orders }) {
-    console.log('Orders:', orders);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
 
@@ -31,7 +31,6 @@ export default function Orders({ orders }) {
         }
     };
 
-
     const receiptRef = useRef();
     const handlePrint = useReactToPrint({
         contentRef: receiptRef,
@@ -41,34 +40,42 @@ export default function Orders({ orders }) {
     const handleOrderChange = () => {
         setTimeout(() => {
             handlePrint();
-        }, 500); // Adjust delay as needed
+        }, 500);
     };
 
     const handleCancelDelete = () => {
         setIsModalOpen(false);
-        setSelectedItem(null);
+        setSelectedOrder(null);
     };
 
-    // console.log('Selected Order for Receipt:', selectedOrder);
-
     const [showFilters, setShowFilters] = useState(false);
-    const filterOptions = ["Date", "Member ID", "Admin Name", "Staff Name"];
+    const filterOptions = ["Date", "Member ID", "Admin Name", "Staff Name", "Customer Mobile"];
     const filterType = {
         "Date": "date",
         "Member ID": "number",
         "Admin Name": "text",
-        "Staff Name": "text"
+        "Staff Name": "text",
+        "Customer Mobile": "tel"
     };
 
-    const [showSearchField, setShowSearchField] = useState(false);
-
     const [selectedFilter, setSelectedFilter] = useState(null);
-
     const [searchTerm, setSearchTerm] = useState("");
 
     const handleSearch = (searchTerm) => {
-        router.get('/orders', { filter: selectedFilter, query: searchTerm }, { preserveState: true, replace: true });
+        if (!searchTerm.trim() && !selectedFilter) {
+            router.get('/orders', {}, { preserveState: true, replace: true });
+            return;
+        }
+
+        if (selectedFilter && searchTerm) {
+            router.get('/orders', { [selectedFilter.toLowerCase().replace(/\s+/g, '_')]: searchTerm }, { preserveState: true, replace: true });
+            return;
+        }
+
+        router.get('/orders', { 'order_number': searchTerm }, { preserveState: true, replace: true });
     }
+
+    const isDisabled = selectedFilter === 'Customer Mobile' && (11 > searchTerm.length || 11 < searchTerm.length);
 
     return (
         <>
@@ -87,23 +94,22 @@ export default function Orders({ orders }) {
                                 <p className="text-gray-600 mt-1">Manage your orders efficiently</p>
                             </div>
 
-                            {showSearchField && (
-                                <div className="flex items-center mt-4 sm:mt-0">
-                                    <input
-                                        type={filterType[selectedFilter] || 'text'}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        placeholder="Search orders..."
-                                        className="w-full sm:w-64 px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    />
-                                    <button
-                                        type="button"
-                                        className="ml-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium"
-                                        onClick={() => handleSearch(searchTerm)}
-                                    >
-                                        Search
-                                    </button>
-                                </div>
-                            )}
+                            <div className="flex items-center mt-4 sm:mt-0">
+                                <input
+                                    type={filterType[selectedFilter] || 'number'}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    placeholder="Search orders..."
+                                    className="w-full sm:w-64 px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
+                                <button
+                                    type="button"
+                                    disabled={isDisabled}
+                                    className="ml-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                                    onClick={() => handleSearch(searchTerm)}
+                                >
+                                    Search
+                                </button>
+                            </div>
 
                             <div className="flex items-center gap-3">
                                 <div className="relative">
@@ -131,17 +137,18 @@ export default function Orders({ orders }) {
                                             ))}
                                         </div>
                                     )}
+
                                 </div>
 
-                                {/* Add Item Button */}
+                                {/* Add Order Button */}
                                     <Link
                                         href="/home"
-                                        className="inline-flex items-center gap-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium"
+                                        className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-4 sm:px-6 py-2 sm:py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium text-sm sm:text-base whitespace-nowrap"
                                     >
                                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                                         </svg>
-                                        Add Order
+                                        <span className="xs:inline">Add Order</span>
                                     </Link>
                             </div>
                         </div>
@@ -208,7 +215,6 @@ export default function Orders({ orders }) {
                             </div>
                         ))}
                     </div>
-
 
                     {/* Desktop View */}
                     <div className="hidden sm:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -289,45 +295,8 @@ export default function Orders({ orders }) {
                         </div>
                     </div>
 
-                    {/* Pagination */}
-                    <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-                        <div className="text-sm text-gray-700">
-                            Showing <span className="font-medium">{orders.from}</span> to <span className="font-medium">{orders.to}</span> of{' '}
-                            <span className="font-medium">{orders.total}</span> results
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            {orders.prev_page_url ? (
-                                <Link
-                                    href={orders.prev_page_url}
-                                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                                >
-                                    Previous
-                                </Link>
-                            ) : (
-                                <span className="px-4 py-2 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg cursor-not-allowed">
-                                    Previous
-                                </span>
-                            )}
-
-                            <span className="px-3 py-2 text-sm text-gray-700">
-                                Page {orders.current_page} of {orders.last_page}
-                            </span>
-
-                            {orders.next_page_url ? (
-                                <Link
-                                    href={orders.next_page_url}
-                                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                                >
-                                    Next
-                                </Link>
-                            ) : (
-                                <span className="px-4 py-2 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg cursor-not-allowed">
-                                    Next
-                                </span>
-                            )}
-                        </div>
-                    </div>
+                {/* Pagination */}
+                <Pagination values={orders} />
                 </div>
 
                 {/* Confirmation Modal */}

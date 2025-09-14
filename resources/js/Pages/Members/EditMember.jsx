@@ -29,8 +29,7 @@ export default function EditMember({ member }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        put(`/members/${member.id}`);
-
+        put('/members/' + member.id);
     };
 
     const isDisabled = !data.member_id

@@ -14,7 +14,7 @@ trait LogsHistory
 
         static::updated(function ($model) {
             $dirty = $model->getDirty();
-            if (count($dirty) === 1 && isset($dirty['updated_at'])) {
+            if ($model->wasRecentlyCreated) {
                 // Skip logging if only 'updated_at' is changed
                 return;
             }

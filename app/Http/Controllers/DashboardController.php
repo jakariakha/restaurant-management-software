@@ -30,13 +30,6 @@ class DashboardController extends Controller
                     ->whereDate('created_at', $today)
                     ->sum('total');
 
-        // Calculate today's total profit
-        $todaysProfit = DB::table('order_items')
-                    ->join('items', 'order_items.item_id', '=', 'items.id')
-                    ->whereDate('order_items.created_at', $today)
-                    ->selectRaw('SUM((order_items.profit)) as profit')
-                    ->value('profit');
-
         // Calculate today's total expense
         $todaysExpense = DB::table('expenses')
                     ->whereDate('created_at', $today)
@@ -46,22 +39,39 @@ class DashboardController extends Controller
         $todaysStockValue = DB::table('stocks')
                     ->whereDate('created_at', $today)
                     ->sum('price');
+        
+        // Calculate today's total item cost (cost price of sold items)
+        $todaysSoldItemsCost = DB::table('items')
+                    ->join('order_items', 'items.id', '=', 'order_items.item_id')
+                    ->whereDate('order_items.created_at', $today)
+                    ->selectRaw('SUM(items.cost_price) as cost')
+                    ->value('cost');
+        // dd($todaysSoldItemsCost);
 
         // Net profit after subtracting expenses
-        $todaysNetProfit = $todaysProfit - ($todaysExpense + $todaysStockValue);
+        $todaysNetProfit = $todaysSales - ($todaysExpense + $todaysStockValue + $todaysSoldItemsCost);
+        // dd($todaysNetProfit);
 
         // Last 7 days sales data
         $sales = DB::table('orders')
-        ->join('order_items', 'orders.id', '=', 'order_items.order_id')
-        ->whereDate('orders.created_at', '>=', $today->copy()->subDays(6))
+            ->whereDate('created_at', '>=', $today->copy()->subDays(6))
+            ->selectRaw('
+                DATE(created_at) as date,
+                SUM(total) as sales')
+            ->groupBy('date')
+            ->orderBy('date', 'ASC')
+            ->get();
+
+        // Last 7 days item cost data
+        $soldItemCosts = DB::table('items')
+        ->join('order_items', 'items.id', '=', 'order_items.item_id')
+        ->whereDate('order_items.created_at', '>=', $today->copy()->subDays(6))
         ->selectRaw('
-            DATE(orders.created_at) as date,
-            SUM(orders.total) as sales')
+            DATE(order_items.created_at) as date,
+            SUM(items.cost_price) as cost')
         ->groupBy('date')
         ->orderBy('date', 'ASC')
         ->get();
-
-        // dd($sales);
 
         // Last 7 days expense data
         $expenses = DB::table('expenses')
@@ -73,8 +83,6 @@ class DashboardController extends Controller
             ->orderBy('date', 'ASC')
             ->get();
 
-        // dd($expenses);
-        
         // Last 7 days stock data
         $stock = DB::table('stocks')
             ->whereDate('created_at', '>=', $today->copy()->subDays(6))
@@ -84,48 +92,31 @@ class DashboardController extends Controller
             ->groupBy('date')
             ->orderBy('date', 'ASC')
             ->get();
-        // dd($stock);
-        // Last 7 days profit
-        $profit = DB::table('order_items')
-            ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->whereDate('order_items.created_at', '>=', $today->copy()->subDays(6))
-            ->selectRaw('
-                DATE(order_items.created_at) as date,
-                SUM(order_items.profit) as profit')
-            ->groupBy('date')
-            ->orderBy('date', 'ASC')
-            ->get();
-        // dd($profit);
-        // Last 7 days net profit after cost (profit-expense+stock)`
-        
 
-        // Prepare chart data
-     // Prepare chart data with net profit
-$chartData = collect();
+        $chartData = collect();
 
-for ($i = 6; $i >= 0; $i--) {
-    $date = $today->copy()->subDays($i)->toDateString();
+        for ($i = 6; $i >= 0; $i--) {
+            $date = $today->copy()->subDays($i)->toDateString();
 
-    $saleRecord = $sales->firstWhere('date', $date);
-    $expenseRecord = $expenses->firstWhere('date', $date);
-    $stockRecord = $stock->firstWhere('date', $date);
-    $profitRecord = $profit->firstWhere('date', $date);
+            $itemCostRecord = $soldItemCosts->firstWhere('date', $date);
+            $expenseRecord = $expenses->firstWhere('date', $date);
+            $stockRecord = $stock->firstWhere('date', $date);
 
-    $salesProfit = $profitRecord->profit ?? 0; // Profit from sales
-    $totalExpense = ($expenseRecord->expense ?? 0) + ($stockRecord->stock_value ?? 0); // Expense + stock
+            $saleRecord = $sales->firstWhere('date', $date);
 
-    $netProfit = $salesProfit - $totalExpense;
+            $totalCost = ($expenseRecord->expense ?? 0) + ($stockRecord->stock_value ?? 0) + ($itemCostRecord->cost ?? 0); // Expense + stock + cost
 
-    $chartData->push([
-        'date'       => $date,
-        'day'        => \Carbon\Carbon::parse($date)->format('D'),
-        'sales'      => $saleRecord->sales ?? 0,
-        'cost'      => $totalExpense,
-        'stock'      => $stockRecord->stock_value ?? 0,
-        'profit'     => $salesProfit,
-        'net_profit' => $netProfit,
-    ]);
-}
+            $netProfit = ($saleRecord->sales ?? 0) - $totalCost;
+
+
+            $chartData->push([
+                'date'       => $date,
+                'day'        => Carbon::parse($date)->format('D'),
+                'sales'      => $saleRecord->sales ?? 0,
+                'cost'       => $totalCost,
+                'net profit' => $netProfit < 0 ? 0 : $netProfit, // Ensure net profit is not negative
+            ]);
+        }
 
 
         return inertia('Dashboard', [

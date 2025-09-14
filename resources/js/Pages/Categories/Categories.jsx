@@ -4,7 +4,7 @@ import { FiEdit, FiTrash2 } from "react-icons/fi";
 
 import MainLayout from "../Layouts/MainLayout";
 import { ConfirmationModal } from "../Components/ConfirmationModal";
-
+import { Pagination } from "../Components/Pagination";
 
 export default function Categories({ categories }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -132,29 +132,7 @@ export default function Categories({ categories }) {
             </div>
 
             {/* Pagination */}
-            <div className="px-4 py-3 flex justify-center items-center">
-                {categories.prev_page_url ? (
-                    <Link
-                        href={categories.prev_page_url}
-                        className="mr-2 px-4 py-2 rounded-md text-white bg-[#6B7DFF] hover:bg-[#8297ff] transition-colors"
-                    >
-                        Previous
-                    </Link>
-                ) : (<span className="bg-gray-100 mr-2 px-4 py-2 shadow-md rounded-md text-gray-400">Previous</span>)}
-
-                <span className="mx-4 px-3 py-2 text-sm text-gray-600">
-                    Page {categories.current_page} of {categories.last_page}
-                </span>
-
-                {categories.next_page_url ? (
-                    <Link
-                        href={categories.next_page_url}
-                        className="px-4 py-2 rounded-md text-white bg-[#6B7DFF] hover:bg-[#8297ff] transition-colors"
-                    >
-                        Next
-                    </Link>
-                ) : (<span className="bg-gray-100 px-4 py-2 shadow-md rounded-md text-gray-400">Next</span>)}
-            </div>
+            <Pagination values={categories} />
 
             {/* Confirmation Modal */}
             <ConfirmationModal

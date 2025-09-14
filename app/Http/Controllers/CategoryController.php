@@ -94,11 +94,6 @@ class CategoryController extends Controller
             // Find the category by ID
             $category = Category::findOrFail($id);
             
-            // Check if category has related items
-            if ($category->items()->count() > 0) {
-                return redirect()->back()->with('error', 'Cannot delete category because it has associated items.');
-            }
-
             // Delete the category
             $category->delete();
 

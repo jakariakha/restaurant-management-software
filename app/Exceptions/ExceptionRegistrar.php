@@ -42,6 +42,7 @@ class ExceptionRegistrar
             } elseif ($e instanceof AccessDeniedHttpException || $e instanceof UnauthorizedException) {
                 $status = 403;
                 $message = 'You do not have permission to access this page.';
+                return redirect()->back()->with('error', $message);
             } elseif ($e instanceof HttpException) {
                 switch ($status) {
                     case 400:

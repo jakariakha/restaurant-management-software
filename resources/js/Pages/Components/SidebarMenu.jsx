@@ -56,7 +56,7 @@ const menuItems = [
     icon: <LuReceiptText />,
     href: "/orders",
     role: ["super_admin", "admin", "staff"],
-    permissions: ["view_order", "create_order", "edit_order", "delete_order"]
+    permissions: ["view_order", "edit_order", "delete_order"]
   },
   {
     name: "Expenses",
@@ -108,9 +108,7 @@ export const SidebarMenu = () => {
   const [openSubmenus, setOpenSubmenus] = useState({});
   const { url } = usePage(); // Get current URL from Inertia
   const { auth } = usePage().props;
-
-  console.log('Current URL:', auth.user.permissions);
-
+  
   // Check if current URL matches the link
   const isActiveLink = (href) => {
     return url === href || url.startsWith(href + '/');

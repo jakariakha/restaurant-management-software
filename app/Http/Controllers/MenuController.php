@@ -94,11 +94,6 @@ class MenuController extends Controller
             // Find the menu by ID
             $menu = Menu::findOrFail($id);
             
-            // Check if menu has related items
-            if ($menu->items()->count() > 0) {
-                return redirect()->back()->with('error', 'Cannot delete menu because it has associated items.');
-            }
-            
             // Delete the menu
             $menu->delete();
 

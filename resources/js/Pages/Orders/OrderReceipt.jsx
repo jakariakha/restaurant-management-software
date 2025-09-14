@@ -4,13 +4,7 @@ import { usePage } from '@inertiajs/react';
 
 export const OrderReceipt = forwardRef(({ order }, ref) => {
   const { auth } = usePage().props;
-
-
-
-  console.log('Order data received in OrderReceipt:', order);
-
   if (!order || !order.id) return <div ref={ref}>No order data available</div>;
-  console.log('Rendering receipt for order:', order?.id);
   return (
     <div 
       ref={ref} 
@@ -45,6 +39,19 @@ export const OrderReceipt = forwardRef(({ order }, ref) => {
         </div>
         <div style={{ fontSize: '8pt', marginBottom: '2px' }}>
           <strong>Date:</strong> {order?.created_at ? new Date(order?.created_at).toLocaleDateString() : new Date().toLocaleDateString()}
+        </div>
+        {order?.customer_mobile && (
+          <div style={{ fontSize: '8pt', marginBottom: '2px' }}>
+            <strong>Customer Mobile:</strong> {order.customer_mobile}
+          </div>
+        )}
+        {/* {order?.member_id && (
+          <div style={{ fontSize: '8pt', marginBottom: '2px' }}>
+            <strong>Member ID:</strong> {order.member_id}
+          </div>
+        )} */}
+        <div style={{ fontSize: '8pt', marginBottom: '2px' }}>
+          <strong>Payment Method:</strong> {order?.payment_method.toUpperCase() || 'N/A'}
         </div>
       </div>
       

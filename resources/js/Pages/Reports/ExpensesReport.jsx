@@ -5,6 +5,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
 import MainLayout from "../Layouts/MainLayout";
+import { Pagination } from "../Components/Pagination";
 
 export default function ExpensesReport({ expensesData }) {
   const [startDate, setStartDate] = useState(expensesData?.startDate ?? "");
@@ -180,6 +181,8 @@ export default function ExpensesReport({ expensesData }) {
               </tbody>
             </table>
           </div>
+          {/* Pagination */}
+          <Pagination values={expensesData.expenses} />
         </div>
       </div>
     </>

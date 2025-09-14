@@ -48,7 +48,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::middleware('permission:create_order')->get('/home', [HomeController::class, 'index'])->name('home');
 
-
+    // Serve item images
     Route::get('/private/images/items/{path}', function ($path) {
         $filePath = '/images/items/' . $path;
         
@@ -60,9 +60,6 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:super_admin')->group(function () {
-        Route::get('/p', function () {
-            return auth()->user()->getAllPermissions()->pluck('name');
-        });
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // Menu Routes
@@ -168,10 +165,8 @@ Route::middleware('auth')->group(function () {
     });
   
     Route::middleware('permission:create_order')->group(function () {
-        Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
         Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     });
-
 
     Route::middleware('permission:update_order')->group(function () {
         Route::get('/orders/{id}/edit', [OrderController::class, 'edit'])->name('orders.edit');
@@ -179,7 +174,6 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:delete_order')->delete('/orders/{id}', [OrderController::class, 'destroy'])->name('orders.destroy');
-    Route::get('/orders/{id}/receipt', [OrderController::class, 'orderReceipt'])->name('orders.receipt');
 
     // Logout Route
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

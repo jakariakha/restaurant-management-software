@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -34,13 +33,14 @@ class AuthController extends Controller
                 $request->session()->regenerate();
                 $user = Auth::user();
 
+                // Map permissions to routes
                  $permissionRoutes = [
                     'create_item' => ['items.create'],
                     'view_item'   => ['items.index'],
                     'update_item' => ['items.edit', 'items.update'],
                     'delete_item' => ['items.destroy'],
 
-                    'create_order' => ['orders.create'],
+                    'create_order' => ['home'], // Assuming 'home' is the order creation page
                     'view_order'   => ['orders.index'],
                     'update_order' => ['orders.edit', 'orders.update'],
                     'delete_order' => ['orders.destroy'],
@@ -51,18 +51,27 @@ class AuthController extends Controller
                     'delete_staff' => ['users.destroy'],
                 ];
 
+                // Get all user permissions
                 $permissions = $user->getAllPermissions()->pluck('name')->toArray();
 
-                 $accessibleRoutes = collect($permissions)
+                // Determine accessible routes based on permissions
+                $accessibleRoutes = collect($permissions)
                     ->flatMap(fn($perm) => $permissionRoutes[$perm] ?? [])
                     ->unique()
                     ->values()
                     ->toArray();
+                
+                // If super admin, redirect to dashboard
+                if ($user->hasRole('super_admin')) {
+                    return redirect()->route('dashboard');
+                }
 
+                 // Redirect to the first accessible route or logout if none
                 if (!empty($accessibleRoutes)) {
                     return redirect()->route($accessibleRoutes[0]);
                 }
 
+                // No permissions found, logout and redirect to login with error
                 auth()->logout();
                 return redirect()->route('login')->with('error', 'Unauthorized access');
             }
@@ -103,7 +112,6 @@ class AuthController extends Controller
                 ? back()->with('success', 'Reset link sent to your email.')
                 : back()->with('error',__($status));
         } catch (\Exception $e) {
-            Log::error('Password Reset Link Error: ' . $e->getMessage());
             return back()->with('error', 'Failed to send reset link. Please try again later.');
         }
     }

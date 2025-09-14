@@ -6,7 +6,6 @@ use App\Models\Item;
 use App\Models\Menu;
 use App\Models\Category;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use App\Http\Resources\ItemResource;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
@@ -76,8 +75,6 @@ class ItemController extends Controller
                 $itemData['image'] = null;
             }
 
-            Log::info('Item data:', $itemData);
-
             // Create the item
             Item::create($itemData);
 
@@ -85,18 +82,12 @@ class ItemController extends Controller
 
         } catch (ValidationException $e) {
             // Handle validation errors
-            Log::error('Validation Errors: ' . $e->getMessage());
-
             return redirect()->back()->with('error', $e->validator->errors()->first());
         } catch (QueryException $e) {
-            // Handle database insert errors
-            Log::error('Database Insert Errors: ' . $e->getMessage());
-            
+            // Handle database insert errors            
             return redirect()->back()->with('error', 'Failed to add item. Please try again.');
         } catch (\Exception $e) {
             // Handle any other exceptions
-            Log::error('Item Creation Errors: ' . $e->getMessage());
-
             return redirect()->back()->with('error', 'Failed to add item. Please try again.');
         }
         
@@ -121,12 +112,8 @@ class ItemController extends Controller
     // Update item
     public function update(Request $request, $id)
     {
-
         try {
-            // $user = Auth::user();
-            // if ($user->cannot('update_item', Item::class)) {
-            //     return redirect()->back()->with('error', 'You do not have permission to update items.');
-            // }
+          
             // Validate the request data
             $request->validate([
                 'name' => 'required|string|max:255',
@@ -172,18 +159,12 @@ class ItemController extends Controller
 
         } catch (ValidationException $e) {
             // Handle validation errors
-            Log::error('Validation Errors: ' . $e->getMessage());
-
             return redirect()->back()->with('error', $e->validator->errors()->first());
         } catch (QueryException $e) {
-            // Handle database update errors
-            Log::error('Database Update Errors: ' . $e->getMessage());
-            
+            // Handle database update errors            
             return redirect()->back()->with('error', 'Failed to update item. Please try again.');
         } catch (\Exception $e) {
             // Handle any other exceptions
-            Log::error('Item Update Errors: ' . $e->getMessage());
-
             return redirect()->back()->with('error', 'Failed to update item. Please try again.');
         }
     }
@@ -191,20 +172,12 @@ class ItemController extends Controller
     // Delete item
     public function destroy($id)
     {
-        Log::info('Attempting to delete item with ID: ' . $id);
         try {
             $item = Item::findOrFail($id);
-
-            if ($item->orderItems()->count() > 0) {
-                return redirect()->back()->with('error', 'Cannot delete item because it has associated orders.');
-            }
-            
             $item->delete();
-
+            
             return redirect()->route('items.index')->with('success', 'Item deleted successfully.');
         } catch (\Exception $e) {
-            Log::error('Item Deletion Errors: ' . $e->getMessage());
-
             return redirect()->back()->with('error', 'Failed to delete item. Please try again.');
         }
     

@@ -9,11 +9,9 @@ import jsPDF from "jspdf";
 import autoTable from 'jspdf-autotable';
 
 import MainLayout from "../Layouts/MainLayout";
-
+import { Pagination } from "../Components/Pagination";
 
 export default function SalesReport({ salesData }) {
-  console.log('Sales Data:', salesData);
-
   const stats = [
     {
       title: "Total Sales",
@@ -273,45 +271,7 @@ export default function SalesReport({ salesData }) {
           </div>
 
           {/* Pagination */}
-          <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div className="text-sm text-gray-700">
-              Showing <span className="font-medium">{salesData.from}</span> to{' '}
-              <span className="font-medium">{salesData.to}</span> of{' '}
-              <span className="font-medium">{salesData.total}</span> results
-            </div>
-
-            <div className="flex items-center gap-2">
-              {salesData.prev_page_url ? (
-                <Link
-                  href={salesData.prev_page_url}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  Previous
-                </Link>
-              ) : (
-                <span className="px-4 py-2 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg cursor-not-allowed">
-                  Previous
-                </span>
-              )}
-
-              <span className="px-3 py-2 text-sm text-gray-700">
-                Page {salesData.current_page} of {salesData.last_page}
-              </span>
-
-              {salesData.next_page_url ? (
-                <Link
-                  href={salesData.next_page_url}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  Next
-                </Link>
-              ) : (
-                <span className="px-4 py-2 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg cursor-not-allowed">
-                  Next
-                </span>
-              )}
-            </div>
-          </div>
+          <Pagination values={salesData.itemsSold} />
         </div>
       </div>
 

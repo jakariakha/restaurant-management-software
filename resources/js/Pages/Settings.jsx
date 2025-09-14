@@ -5,24 +5,21 @@ import MainLayout from "./Layouts/MainLayout";
 
 export default function Settings({ auth }) {
     const [activeTab, setActiveTab] = useState('profile');
-    console.log(auth)
-    const profileForm = useForm({
+    const {profileForm} = useForm({
         name: auth.user?.name || '',
         email: auth.user?.email || '',
         mobile_number: auth.user?.mobile_number || '',
         address: auth.user?.address || '',
-        _method: 'put', // Ensure the form uses PUT method for updates
     });
-    console.log(profileForm.data)
+
     const passwordForm = useForm({
         password: '',
         password_confirmation: '',
-        _method: 'put', // Ensure the form uses PUT method for updates
     });
 
     const submitProfile = (e) => {
         e.preventDefault();
-        profileForm.post('/settings/profile', {
+        profileForm.put('/settings/profile', {
             onSuccess: () => {
                 // Handle success
             }
@@ -31,7 +28,7 @@ export default function Settings({ auth }) {
 
     const submitPassword = (e) => {
         e.preventDefault();
-        passwordForm.post('/settings/password', {
+        passwordForm.put('/settings/password', {
             onSuccess: () => {
                 passwordForm.reset();
             }

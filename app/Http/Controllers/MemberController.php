@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Member;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class MemberController extends Controller
 {
@@ -63,7 +62,6 @@ class MemberController extends Controller
             return redirect()->back()->with('error', 'Database Error');
         } catch (\Exception $e) {
             // Handle any other exceptions
-            Log::error('Error storing member: ' . $e->getMessage());
             return redirect()->back()->with('error', 'An error occurred');
         }
     }
@@ -110,7 +108,6 @@ class MemberController extends Controller
             return redirect()->back()->with('error', 'Database Error');
         } catch (\Exception $e) {
             // Handle any other exceptions
-            Log::error('Error updating member: ' . $e->getMessage());
             return redirect()->back()->with('error', 'An error occurred');
         }
     }
