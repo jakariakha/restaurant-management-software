@@ -27,7 +27,7 @@ class AuthController extends Controller
         ]);
 
         try {
-             // Attempt login with remember option
+            // Attempt login with remember option
             if (Auth::attempt($credentials, $request->boolean('remember')))
             {
                 $request->session()->regenerate();
@@ -76,10 +76,10 @@ class AuthController extends Controller
                 return redirect()->route('login')->with('error', 'Unauthorized access');
             }
         } catch (ModelNotFoundException $e) {
-            return redirect()->intended('login')->with('error', 'Invalid email or password');
+            return redirect()->route('login')->with('error', 'Invalid email or password');
         }
 
-        return redirect()->back()->with(['error' => 'Invalid email or password']);
+        return redirect()->back()->with('error', 'Invalid email or password');
     }
 
     // Logout the user

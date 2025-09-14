@@ -26,9 +26,7 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('auth-actions', function (Request $request) {
             return Limit::perMinute(5)->by($request->email.$request->ip())
             ->response(function () use ($request) {
-                return back()->with([
-                    'error' => 'Too many requests. Please try again later.'
-                ]);
+                return abort(429);
             });
         });
     }

@@ -12,7 +12,6 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Spatie\Permission\Exceptions\UnauthorizedException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Redirect;
 
 class ExceptionRegistrar
 {
@@ -61,7 +60,7 @@ class ExceptionRegistrar
                         $message = 'Method not allowed.';
                         break;
                     case 429:
-                        $message = 'Too many requests. Please slow down.';
+                        $message = 'Too many requests. Please try again later.';
                         break;
                     case 500:
                         $message = 'Internal server error. Please try again later.';
@@ -76,7 +75,7 @@ class ExceptionRegistrar
 
             // For non-GET requests (forms, Inertia POST) → respond with flash message
             if ($request->method() !== 'GET') {
-                return Redirect::back()->with('error', $message);
+                return redirect()->back()->with('error', $message);
             }
 
             // For GET requests → render Inertia error page

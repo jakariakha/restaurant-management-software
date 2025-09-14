@@ -22,19 +22,10 @@ export default function Login() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        post('/login', {
-            onSuccess: () => {
-                reset();
-            },
-            onError: (status) => {
-                if (status === 429) {
-                    toast.error('Too many login attempts. Please try again later.');
-                }
-            }
-        });
+        post('/login');
     }
 
-    const { flash } = usePage().props;
+    const { flash, auth } = usePage().props;
 
     useEffect(() => {
         document.title = "Login";
@@ -43,23 +34,19 @@ export default function Login() {
             router.reload({ only: ['flash'] }); // Reload the page to reflect changes
         }
 
-        if (flash.success) {
-            toast.success(flash.success);
-            clearFlash();
-        }
+        if (!auth.user?.name) {
+            if (flash.success) {
+                toast.success(flash.success);
+                clearFlash();
+            }
 
-        if (flash.error) {
-            toast.error(flash.error);
-            clearFlash();
+            if (flash.error) {  
+                toast.error(flash.error);
+                clearFlash();
+            }
         }
 
     }, [flash]);
-
-    // useEffect(() => {
-    //     if (window.location.pathname.includes('reset-password')) {
-    //         window.history.replaceState({}, document.title, "/login");
-    //     }
-    // }, []);
 
     const isDisabled = !data.email.trim() || !data.password.trim() || !(data.password.trim().length > 7 && data.password.trim().length < 17) || !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim()));
 
