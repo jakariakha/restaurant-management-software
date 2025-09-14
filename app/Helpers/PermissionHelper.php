@@ -9,18 +9,18 @@ if (!function_exists('getAccessibleRoutes')) {
 
         // Map permissions to routes
         $permissionRoutes = [
-            'create_item' => ['items.create'],
             'view_item'   => ['items.index'],
+            'create_item' => ['items.create'],
             'update_item' => ['items.edit', 'items.update'],
             'delete_item' => ['items.destroy'],
 
-            'create_order' => ['home'], // Assuming 'home' is the order creation page
             'view_order'   => ['orders.index'],
+            'create_order' => ['home'], // Assuming 'home' is the order creation page
             'update_order' => ['orders.edit', 'orders.update'],
             'delete_order' => ['orders.destroy'],
 
-            'create_staff' => ['users.create'],
             'view_staff'   => ['users.index'],
+            'create_staff' => ['users.create'],
             'update_staff' => ['users.edit', 'users.update'],
             'delete_staff' => ['users.destroy'],
         ];

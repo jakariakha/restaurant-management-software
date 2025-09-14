@@ -138,11 +138,13 @@ export default function Home({ menus, newItems, items, staffs }) {
                 const orderId = page.props.order_id;
                 const currentCart = [...cart];
                 const customerMobile = data.customer_mobile;
+                const paymentMethod = data.payment_method;
                 setOrder({
                     id: orderId,
                     customer_mobile: customerMobile,
                     order_items: currentCart,
                     total: getTotalPrice(currentCart),
+                    payment_method: paymentMethod,
                 });
 
                 setCart([]);

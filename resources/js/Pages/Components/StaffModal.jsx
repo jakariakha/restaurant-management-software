@@ -1,7 +1,6 @@
 import React from "react";
 
 export const StaffModal = ({ isOpen, setIsOpen, onSelect, selectedStaffId, onConfirm, onCancel, title, staffs, order, isDisabled }) => {
-    console.log('StaffModal order:', order);
     if (!isOpen) return null;
 
     const handleChange = (e) => {

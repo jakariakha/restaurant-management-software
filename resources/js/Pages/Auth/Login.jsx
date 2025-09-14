@@ -48,7 +48,7 @@ export default function Login() {
 
     }, [flash]);
 
-    const isDisabled = !data.email.trim() || !data.password.trim() || !(data.password.trim().length > 7 && data.password.trim().length < 17) || !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim()));
+    const isDisabled = !data.email.trim() || !data.password.trim() || !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim()));
 
     return (
             <div className="min-h-screen flex items-center bg-gray">

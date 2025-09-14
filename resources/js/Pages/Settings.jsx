@@ -5,7 +5,7 @@ import MainLayout from "./Layouts/MainLayout";
 
 export default function Settings({ auth }) {
     const [activeTab, setActiveTab] = useState('profile');
-    const {profileForm} = useForm({
+    const profileForm = useForm({
         name: auth.user?.name || '',
         email: auth.user?.email || '',
         mobile_number: auth.user?.mobile_number || '',

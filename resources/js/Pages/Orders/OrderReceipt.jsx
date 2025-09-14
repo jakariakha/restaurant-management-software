@@ -51,7 +51,7 @@ export const OrderReceipt = forwardRef(({ order }, ref) => {
           </div>
         )} */}
         <div style={{ fontSize: '8pt', marginBottom: '2px' }}>
-          <strong>Payment Method:</strong> {order?.payment_method.toUpperCase() || 'N/A'}
+          <strong>Payment Method:</strong> {order?.payment_method?.toUpperCase() || 'N/A'}
         </div>
       </div>
       
