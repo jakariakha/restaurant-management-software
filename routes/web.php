@@ -41,7 +41,7 @@ Route::middleware('guest')->group(function () {
 
     // Reset Password Routes
     Route::get('/reset-password/{token}', [AuthController::class, 'resetPasswordForm'])->name('password.reset');
-    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.reset.update');
 });
 
 
