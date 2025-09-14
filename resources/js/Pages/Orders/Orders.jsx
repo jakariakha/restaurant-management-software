@@ -14,7 +14,6 @@ import { Pagination } from "../Components/Pagination";
 
 export default function Orders({ orders }) {
     const { auth } = usePage().props;
-    console.log(auth);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
 
@@ -187,6 +186,8 @@ export default function Orders({ orders }) {
                                         created_at: order.created_at,
                                         order_items: order.order_items,
                                         total: order.total,
+                                        payment_method: order.payment_method,
+                                        customer_mobile: order.customer_mobile,
                                     }); handleOrderChange(); }} className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md">
                                         <IoReceiptOutline className="w-4 h-4" />
                                         Receipt

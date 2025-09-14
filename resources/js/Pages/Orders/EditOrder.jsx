@@ -26,7 +26,6 @@ export default function EditOrder({ order }) {
   // Submit updated order
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log(data);
     put(`/orders/${order.id}`);
   };
 

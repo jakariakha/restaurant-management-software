@@ -185,8 +185,6 @@ class OrderController extends Controller
                 'order_items.*.quantity'=> 'required|integer|min:1',
             ]);
 
-            Log::info($request->all());
-
         DB::transaction(function () use ($validatedData, $order) {
             // Preload all item prices
             $itemIds = collect($validatedData['order_items'])->pluck('item_id');
@@ -219,9 +217,7 @@ class OrderController extends Controller
                 } else {
                     // Create new pivot row
                     $order->orderItems()->create([
-                        'item_id'  => $item['item_id'],
                         'quantity' => $quantity,
-                        'price'    => $price,
                         'total'    => $total,
                     ]);
                 }
