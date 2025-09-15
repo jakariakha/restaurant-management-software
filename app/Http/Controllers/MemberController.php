@@ -33,7 +33,6 @@ class MemberController extends Controller
     public function store(Request $request)
     {
         try {
-            Log::info('Storing new member', $request->all());
             // Validate the request data
             $data = $request->validate([
                 'member_id' => ['required', 'integer', 'unique:members,member_id'],

@@ -14,10 +14,6 @@ const formItems = [
 ];
 
 export default function EditUser({ user }) {
-
-    user.permissions.map((permission) => {
-        console.log(permission.name);
-    });
         const [data, setData] = useState({
         name: user.name,
         email: user.email,
@@ -52,7 +48,6 @@ export default function EditUser({ user }) {
     });
 
     const [processing, setProcessing] = useState(false);
-    console.log(data.permissions)
     const handleChange = (name, value) => {
         setData(prev => ({ ...prev, [name]: value }));
     };
@@ -82,9 +77,7 @@ export default function EditUser({ user }) {
         setProcessing(true);
 
         setTimeout(() => {
-            console.log('Form data:', data);
             router.post('/users/' + user.id, data);
-            handleFormReset();
             setProcessing(false);
         }, 1000);
     };
@@ -92,27 +85,6 @@ export default function EditUser({ user }) {
     const handleGeneratePassword = () => {
         const generatedPassword = Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-5).toUpperCase();
         setData(prev => ({ ...prev, password: generatedPassword }));
-    };
-
-    const handleFormReset = () => {
-        // Reset form
-        // setData({
-        //     first_name: '',
-        //     last_name: '',
-        //     email: '',
-        //     mobile_number: '',
-        //     address: '',
-        //     password: '',
-        //     role: {
-        //         admin: false,
-        //         staff: false
-        //     },
-        //     permissions: {
-        //         order: { create: false, view: false, update: false, delete: false },
-        //         item: { create: false, view: false, update: false, delete: false },
-        //         staff: { create: false, view: false, update: false, delete: false },
-        //     }
-        // });
     };
 
     const isDisabled = !data.name

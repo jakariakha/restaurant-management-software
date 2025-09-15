@@ -4,12 +4,12 @@ import MainLayout from "../Layouts/MainLayout";
 export default function EditOrder({ order }) {
   // Form data: only send what backend needs
   const { data, setData, put, processing } = useForm({
-    customer_mobile: order.customer_mobile,
-    payment_method: order.payment_method,
-    order_items: order.order_items.map((i) => ({
-      id: i.id,              // pivot row id
-      item_id: i.item.id,    // product id
-      quantity: i.quantity,  // editable
+    customer_mobile: order?.customer_mobile,
+    payment_method: order?.payment_method,
+    order_items: order?.order_items.map((i) => ({
+      id: i?.id,              // pivot row id
+      item_id: i?.item?.id,    // product id
+      quantity: i?.quantity,  // editable
     })),
   });
 
@@ -32,7 +32,7 @@ export default function EditOrder({ order }) {
   // Calculate total using original item prices
   const total = data.order_items.reduce((sum, oi) => {
     const original = order.order_items.find((o) => o.id === oi.id);
-    return sum + (original?.item.selling_price || 0) * oi.quantity;
+    return sum + (original?.item?.selling_price || 0) * oi.quantity;
   }, 0);
 
   return (
@@ -42,8 +42,8 @@ export default function EditOrder({ order }) {
     >
       {/* Header */}
       <div className="flex justify-between items-center border-b pb-2 mb-4">
-        <h2 className="text-2xl font-bold text-gray-800">Edit Order #{order.id}</h2>
-        <span className="text-gray-500">{order.date}</span>
+        <h2 className="text-2xl font-bold text-gray-800">Edit Order #{order?.id}</h2>
+        <span className="text-gray-500">{order?.date}</span>
       </div>
 
       {/* Staff & Customer Info */}
@@ -52,7 +52,7 @@ export default function EditOrder({ order }) {
           <span className="font-semibold">Customer Mobile:</span>
           <input
             type="text"
-            value={data.customer_mobile || ''}
+            value={data?.customer_mobile || ''}
             onChange={(e) => setData("customer_mobile", e.target.value)}
             className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
           />
@@ -60,7 +60,7 @@ export default function EditOrder({ order }) {
         <div>
           <span className="font-semibold">Payment:</span>
           <select
-            value={data.payment_method}
+            value={data?.payment_method}
             onChange={(e) => setData("payment_method", e.target.value)}
             className="w-full px-4 py-3 border border-gray-300 bg-gray-50 rounded-md mb-4"
           >
@@ -72,20 +72,20 @@ export default function EditOrder({ order }) {
           </select>
         </div>
         <div>
-          <span className="font-semibold">Staff:</span> {order.staff.name}
+          <span className="font-semibold">Staff:</span> {order?.staff?.name}
         </div>
       </div>
 
       {/* Order Items Table */}
       <div className="space-y-3 overflow-x-auto">
-        {data.order_items.map((oi) => {
+        {data?.order_items.map((oi) => {
           // Reference original item for display purposes
-          const original = order.order_items.find((o) => o.id === oi.id);
+          const original = order?.order_items.find((o) => o.id === oi.id);
 
           return (
             <div key={oi.id} className="bg-gray-50 rounded-lg p-3">
-              <h3 className="font-semibold text-gray-900 text-sm mb-1">{original.item.name}</h3>
-              <p className="text-xs text-gray-600 mb-2">৳{original.item.selling_price} each</p>
+              <h3 className="font-semibold text-gray-900 text-sm mb-1">{original?.item?.name}</h3>
+              <p className="text-xs text-gray-600 mb-2">৳{original?.item?.selling_price} each</p>
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center bg-white rounded border">

@@ -2,14 +2,12 @@ import { Link } from "@inertiajs/react";
 import MainLayout from "../Layouts/MainLayout";
 
 export default function OrderDetails({ order }) {
-    console.log('Order Details:', order);
-
     return (
         <div className="min-h-screen bg-gray-50 p-4 lg:p-8">
             <div className="max-w-4xl mx-auto">
                 {/* Header */}
                 <div className="mb-6">
-                    <h1 className="text-xl font-bold text-gray-900 mb-1">Order #{order.id}</h1>
+                    <h1 className="text-xl font-bold text-gray-900 mb-1">Order #{order?.id}</h1>
                     <p className="text-sm text-gray-600">Order details and items</p>
                 </div>
 
@@ -18,18 +16,18 @@ export default function OrderDetails({ order }) {
                     <div className="lg:col-span-2">
                         <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
                             <h2 className="text-base font-semibold text-gray-900 mb-3">
-                                Items ({order.order_items.length})
+                                Items ({order?.order_items.length})
                             </h2>
                             
                             <div className="space-y-2">
-                                {order.order_items.map(item => (
-                                    <div key={item.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+                                {order?.order_items.map(item => (
+                                    <div key={item?.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
                                         <div>
-                                            <h3 className="text-sm font-medium text-gray-900">{item.item.name}</h3>
-                                            <p className="text-xs text-gray-500">৳{item.selling_price} × {item.quantity}</p>
+                                            <h3 className="text-sm font-medium text-gray-900">{item?.item?.name}</h3>
+                                            <p className="text-xs text-gray-500">৳{item?.selling_price} × {item?.quantity}</p>
                                         </div>
                                         <div className="text-right">
-                                            <p className="text-sm font-semibold text-gray-900">৳{(item.selling_price * item.quantity)}</p>
+                                            <p className="text-sm font-semibold text-gray-900">৳{(item?.selling_price * item?.quantity)}</p>
                                         </div>
                                     </div>
                                 ))}
@@ -39,7 +37,7 @@ export default function OrderDetails({ order }) {
                             <div className="mt-4 pt-3 border-t">
                                 <div className="flex justify-between items-center">
                                     <span className="text-base font-semibold text-gray-900">Total</span>
-                                    <span className="text-lg font-bold text-gray-900">৳{parseInt(order.total)}</span>
+                                    <span className="text-lg font-bold text-gray-900">৳{parseInt(order?.total)}</span>
                                 </div>
                             </div>
                         </div>
@@ -47,33 +45,22 @@ export default function OrderDetails({ order }) {
 
                     {/* Order Info */}
                     <div className="space-y-4">
-                        {/* Order Details */}
-                        <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
-                            <h3 className="text-sm font-semibold text-gray-900 mb-3">Order Details</h3>
-                            <div className="space-y-2 text-xs">
-                                <div className="flex justify-between">
-                                    <span className="text-gray-600">Order ID</span>
-                                    <span className="font-medium">#{order.id}</span>
-                                </div>
-                            </div>
-                        </div>
-
                         {/* Staff */}
                         <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
                             <h3 className="text-sm font-semibold text-gray-900 mb-3">Order</h3>
                             <div className="space-y-2">
                                 <div>
                                     <p className="text-xs text-gray-500 mb-1">Created by</p>
-                                    <p className="text-sm font-medium text-gray-900">{order.created_by.name}</p>
+                                    <p className="text-sm font-medium text-gray-900">{order?.created_by?.name}</p>
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-500 mb-1">Assigned to</p>
-                                    <p className="text-sm font-medium text-gray-900">{order.staff.name}</p>
+                                    <p className="text-sm font-medium text-gray-900">{order?.staff?.name}</p>
                                 </div>
                             </div>
                         </div>
                         
-                        <Link href={'/orders'} className="w-full flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400">
+                        <Link href={'/orders'} className="w-full flex justify-center items-center mt-4 p-3 text-white rounded-md bg-gray-400">
                             Back to Orders
                         </Link>
                     </div>
@@ -83,4 +70,4 @@ export default function OrderDetails({ order }) {
     );
 }
 
-OrderDetails.layout = (page) => ( <MainLayout children={page} /> );
+OrderDetails.layout = (page) => ( <MainLayout children={page} title="Order Details" /> );

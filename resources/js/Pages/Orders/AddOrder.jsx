@@ -6,7 +6,6 @@ import MainLayout from "../Layouts/MainLayout";
 import { StaffModal } from "../Components/StaffModal";
 
 export default function AddOrder({ menus, newItems, items, staffs, order }) {
-    console.log(order);
     const { data, setData, post, processing } = useForm({
         customer_mobile: '',
         items: [],

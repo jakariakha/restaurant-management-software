@@ -51,13 +51,14 @@ export default function Orders({ orders }) {
     };
 
     const [showFilters, setShowFilters] = useState(false);
-    const filterOptions = ["Date", "Member ID", "Admin Name", "Staff Name", "Customer Mobile"];
+    const filterOptions = ["Date", "Member ID", "Admin Name", "Staff Name", "Customer Mobile", "Order Number"];
     const filterType = {
         "Date": "date",
         "Member ID": "number",
         "Admin Name": "text",
         "Staff Name": "text",
-        "Customer Mobile": "tel"
+        "Customer Mobile": "number",
+        "Order Number": "number"
     };
 
     const [selectedFilter, setSelectedFilter] = useState(null);
@@ -73,9 +74,14 @@ export default function Orders({ orders }) {
             router.get('/orders', { [selectedFilter.toLowerCase().replace(/\s+/g, '_')]: searchTerm }, { preserveState: true, replace: true });
             return;
         }
-
-        router.get('/orders', { 'order_number': searchTerm }, { preserveState: true, replace: true });
     }
+
+    useEffect(() => {
+        if (!selectedFilter) {
+            setSearchTerm("");
+            router.get('/orders', {}, { preserveState: true, replace: true });
+        }
+    }, [selectedFilter]);
 
     const isDisabled = selectedFilter === 'Customer Mobile' && (11 > searchTerm.length || 11 < searchTerm.length);
 
@@ -99,6 +105,7 @@ export default function Orders({ orders }) {
                             <div className="flex items-center mt-4 sm:mt-0">
                                 <input
                                     type={filterType[selectedFilter] || 'number'}
+                                    value={searchTerm || ''}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     placeholder="Search orders..."
                                     className="w-full sm:w-64 px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -111,12 +118,25 @@ export default function Orders({ orders }) {
                                 >
                                     Search
                                 </button>
+
+                                {selectedFilter && (
+                                    <button
+                                        type="button"
+                                        className="bg-red-100 ml-2 text-gray-600 rounded-lg"
+                                        onClick={() => {
+                                            setSelectedFilter(null);
+                                            setSearchTerm("");
+                                        }}
+                                    >
+                                        <span className="p-2 text-sm text-red-400">Clear</span>
+                                    </button>
+                                )}
                             </div>
 
                             <div className="flex items-center gap-3">
                                 <div className="relative">
                                     <button
-                                        onClick={() => { setShowFilters(!showFilters); setShowSearchField(false); }}
+                                        onClick={() => { setShowFilters(!showFilters); }}
                                         className="p-3 bg-white border border-gray-300 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200"
                                     >
                                         <LuSlidersHorizontal className="w-5 h-5 text-gray-600" />
@@ -131,7 +151,6 @@ export default function Orders({ orders }) {
                                                     onClick={() => {
                                                         setShowFilters(!showFilters);
                                                         setSelectedFilter(option);
-                                                        setShowSearchField(true);
                                                     }}
                                                 >
                                                     {option}

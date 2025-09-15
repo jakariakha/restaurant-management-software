@@ -78,7 +78,6 @@ export default function AddUser() {
         setProcessing(true);
 
         setTimeout(() => {
-            // console.log('Form data:', data);
             router.post('/users', data);
             setProcessing(false);
         }, 1000);
