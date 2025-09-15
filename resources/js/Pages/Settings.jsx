@@ -19,20 +19,12 @@ export default function Settings({ auth }) {
 
     const submitProfile = (e) => {
         e.preventDefault();
-        profileForm.put('/settings/profile', {
-            onSuccess: () => {
-                // Handle success
-            }
-        });
+        profileForm.put('/settings/profile',);
     };
 
     const submitPassword = (e) => {
         e.preventDefault();
-        passwordForm.put('/settings/password', {
-            onSuccess: () => {
-                passwordForm.reset();
-            }
-        });
+        passwordForm.put('/settings/password');
     };
 
     const isDisabledPasswordSubmit = !passwordForm.data.password || !passwordForm.data.password_confirmation || (passwordForm.data.password !== passwordForm.data.password_confirmation);
