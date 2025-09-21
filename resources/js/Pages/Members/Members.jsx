@@ -9,7 +9,6 @@ import { Pagination } from "../Components/Pagination";
 export default function Members({ members }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedMember, setSelectedMember] = useState(null);
-    console.log(members);
 
     const handleDeleteClick = (member) => {
         setSelectedMember(member);
@@ -29,10 +28,9 @@ export default function Members({ members }) {
 
     const handleCancelDelete = () => {
         setIsModalOpen(false);
-        setSelectedUser(null); // Fixed: was setSelectedMenu
+        setSelectedMember(null);
     };
-
-
+    
     return (
         <div className="p-6 bg-gray-50 min-h-screen">
             {/* Header Section */}

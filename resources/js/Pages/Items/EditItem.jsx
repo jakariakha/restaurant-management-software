@@ -19,7 +19,7 @@ const formItems = [
 ];
 
 export default function EditItem({ item, menus, categories }) {
-    const { data, setData, put, processing, errors, setError, reset } = useForm({
+    const { data, setData, post, processing, errors, setError, reset } = useForm({
         name: item.name,
         image: null,
         menu_id: item.menu_id,
@@ -28,20 +28,19 @@ export default function EditItem({ item, menus, categories }) {
         selling_price: item.selling_price,
         quantity: item.quantity,
         description: item.description,
+        _method: 'PUT'
     });
-
-
 
     const handleSubmit = (e) => {
         e.preventDefault();
 
         parseInt(data.menu_id);
         parseInt(data.category_id);
-        parseInt(data.purchase_price);
+        parseInt(data.cost_price);
         parseInt(data.selling_price);
         parseInt(data.quantity);
         
-        put('/items/' + item.id);
+        post('/items/' + item.id);
     }
 
     const isDisabled = !data.name || !data.menu_id || !data.category_id || !data.cost_price || !data.selling_price || !data.quantity;

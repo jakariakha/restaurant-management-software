@@ -9,8 +9,10 @@ import MainLayout from "./Layouts/MainLayout";
 import { StaffModal } from "./Components/StaffModal";
 import { OrderSuccessModal } from "./Components/OrderSuccessModal";
 import { OrderReceipt } from "./Orders/OrderReceipt";
+import { ClearButton } from "./Components/ClearButton";
+import { Pagination } from "./Components/Pagination";
 
-export default function Home({ menus, newItems, items, staffs }) {
+export default function Home({ menus, newItems, items, meta, staffs }) {
     const { flash } = usePage().props;
     const { data, setData, post, processing, reset } = useForm({
         customer_mobile: '',
@@ -105,10 +107,10 @@ export default function Home({ menus, newItems, items, staffs }) {
         }
     };
 
-    // Order success modal logic
+    // Order success modal
     const [isOrderSuccessModalOpen, setIsOrderSuccessModalOpen] = useState(false);
 
-    // Assign staff modal logic
+    // Assign staff modal
     const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
 
     const handleSubmit = () => {
@@ -120,7 +122,7 @@ export default function Home({ menus, newItems, items, staffs }) {
         setData('staff_id', staff.id);
     }
 
-    // Print reeceipt logic
+    // Print receipt
     const receiptRef = useRef();
     const handlePrint = useReactToPrint({
         contentRef: receiptRef,
@@ -181,25 +183,39 @@ export default function Home({ menus, newItems, items, staffs }) {
         };
     }, []);
 
+    const { url } = usePage();
+    const params = new URLSearchParams(url.split('?')[1]);
+    const filterParam = params.get('filter');
+    const searchParam = params.get('search');
+
     // Search functionality
-    const [searchQuery, setSearchQuery] = useState('');
+    const [searchTerm, setSearchTerm] = useState(searchParam || '');
 
-    // Handle search input change
-    const handleSearchQuery = (value) => {
-        setSearchQuery(value);
-    };
+    const handleSearchClear = () => {
+        setSearchTerm('');
+        if (filterQuery && filterQuery.trim() !== '') return;
+        router.get('/home', {}, {
+            preserveState: true,
+            replace: true,
+        });
+    }
+
+    const handleFilterClear = () => {
+        setFilterQuery('');
+        if (searchTerm && searchTerm.trim() !== '') return;
+        router.get('/home', {}, {
+            preserveState: true,
+            replace: true,
+        });
+    }
+
+    // Filter by menu
+    const [filterQuery, setFilterQuery] = useState(filterParam || '');
 
     useEffect(() => {
         const timeout = setTimeout(() => {
-            if (searchQuery && searchQuery.trim() !== '') {
-                // When search has value, send it in query
-                router.get('/home', { search: searchQuery }, {
-                    preserveState: true,
-                    replace: true,
-                });
-            } else {
-                // When search is empty, clear the query from route
-                router.get('/home', {}, {
+            if (searchTerm && searchTerm.trim() !== '' || filterQuery && filterQuery.trim() !== '') {
+                router.get('/home', { search: searchTerm.replace(/\s+/g, '_'), filter: filterQuery.replace(/\s+/g, '_') }, {
                     preserveState: true,
                     replace: true,
                 });
@@ -207,33 +223,10 @@ export default function Home({ menus, newItems, items, staffs }) {
         }, 500);
 
         return () => clearTimeout(timeout);
-    }, [searchQuery]);
+    }, [searchTerm, filterQuery]);
 
-    const [filterQuery, setFilterQuery] = useState('');
-
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-            if (filterQuery && filterQuery.trim() !== '') {
-                // When filter has value, send it in query
-                router.get('/home', { filter: filterQuery }, {
-                    preserveState: true,
-                    replace: true,
-                });
-            } else {
-                // When filter is empty, clear the query from route
-                router.get('/home', {}, {
-                    preserveState: true,
-                    replace: true,
-                });
-            }
-        }, 500);
-
-        return () => clearTimeout(timeout);
-    }, [filterQuery]);
-    
     return (
         <>
-
             <StaffModal isOpen={isStaffModalOpen} setIsOpen={setIsStaffModalOpen} selectedStaffId={data.staff_id} onSelect={handleStaffSelect} onConfirm={handleStaffConfirm} onCancel={() => setIsStaffModalOpen(false)} title="Assign Staff" staffs={staffs} order={data} isDisabled={!data.staff_id} />
 
             <OrderSuccessModal isOpen={isOrderSuccessModalOpen} setIsOpen={setIsOrderSuccessModalOpen} onClose={() => setIsOrderSuccessModalOpen(false)} onPrint={handlePrint} />
@@ -245,17 +238,18 @@ export default function Home({ menus, newItems, items, staffs }) {
             <div className="mb-2 flex justify-center">
                 <input
                     type="search"
-                    value={searchQuery}
-                    onChange={(e) => handleSearchQuery(e.target.value)}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search..."
                     className="w-full max-w-sm px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
+                {searchTerm && <ClearButton handleClear={handleSearchClear} />}
             </div>
             <div className="min-h-screen bg-gray-50">
                 {/* Mobile Cart Toggle Button - Fixed */}
                 <button
                     onClick={() => setIsMobileCartOpen(!isMobileCartOpen)}
-                    className={`lg:hidden ${isMobileCartOpen ? "hidden" : "block"} fixed bottom-6 right-6 z-50 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white w-14 h-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center`}
+                    className={`lg:hidden ${isMobileCartOpen ? "hidden" : "block"} fixed bottom-23 right-6 z-50 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white w-14 h-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center`}
                 >
                     <div className="relative">
                         <BsCart2 className="w-6 h-6" />
@@ -397,7 +391,10 @@ export default function Home({ menus, newItems, items, staffs }) {
                         {/* Menus */}
                         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 lg:p-6 mb-6">
                             <div className="flex items-center justify-between mb-4">
-                                <h1 className="text-xl lg:text-2xl font-bold text-gray-900">Menus</h1>
+                                <div className="flex items-center gap-3">
+                                    <h1 className="text-xl lg:text-2xl font-bold text-gray-900">Menus</h1>
+                                    {filterQuery && <ClearButton handleClear={handleFilterClear} />}
+                                </div>
                                 <div className="flex items-center gap-2">
                                     <button
                                         onClick={() => scrollMenus('left')}
@@ -419,13 +416,13 @@ export default function Home({ menus, newItems, items, staffs }) {
                             </div>
                             <div
                                 ref={setMenuScrollRef}
-                                className="flex gap-2 lg:gap-3 overflow-x-auto hide-scrollbar pb-2"
+                                className="flex gap-2 lg:gap-3 overflow-x-auto hide-scrollbar p-2"
                             >
                                 {menus.map(menu => (
                                     <button
                                         key={menu.id}
                                         onClick={() => setFilterQuery(menu.name.toLowerCase())}
-                                        className="flex-none px-4 lg:px-6 py-2 lg:py-3 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white rounded-full hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium whitespace-nowrap text-sm lg:text-base"
+                                        className={`flex-none px-4 py-2 lg:px-6 lg:py-3 text-white rounded-full hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium whitespace-nowrap text-sm lg:text-base ${filterQuery === menu.name.toLowerCase() ? 'bg-[#4f62ee]' : 'bg-gradient-to-r from-[#6B7DFF] to-[#8297ff]'}`}
                                     >
                                         {menu.name}
                                     </button>
@@ -464,12 +461,13 @@ export default function Home({ menus, newItems, items, staffs }) {
                             </div>
                         </div>
 
+
                         <div
                             ref={setNewItemsScrollRef}
-                            className="grid grid-cols-2 lg:flex gap-4 lg:gap-6 overflow-x-auto hide-scrollbar mb-6 lg:mb-8 pb-4"
+                            className="flex gap-4 lg:gap-6 overflow-x-auto hide-scrollbar mb-6 lg:mb-8 pb-4"
                         >
                             {newItems.data.map(newItem => (
-                                <div key={newItem.id} className="group bg-white rounded-lg sm:rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 w-full max-w-sm">
+                                <div key={newItem.id} className="group bg-white rounded-lg sm:rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex-none w-48 sm:w-56 lg:w-64">
                                     <div className="relative overflow-hidden">
                                         {newItem.image ? (
                                             <img
@@ -551,29 +549,7 @@ export default function Home({ menus, newItems, items, staffs }) {
                         </div>
 
                         {/* Pagination */}
-                        <div className="px-4 py-3 flex justify-center items-center">
-                            {items.links.prev ? (
-                                <Link
-                                    href={items.links.prev}
-                                    className="mr-2 px-4 py-2 rounded-md text-white bg-[#6B7DFF] hover:bg-[#8297ff] transition-colors"
-                                >
-                                    Previous
-                                </Link>
-                            ) : (<span className="bg-gray-100 mr-2 px-4 py-2 shadow-md rounded-md text-gray-400">Previous</span>)}
-
-                            <span className="mx-2 py-2 text-sm text-gray-600">
-                                Page {items.meta.current_page} of {items.meta.last_page}
-                            </span>
-
-                            {items.links.next ? (
-                                <Link
-                                    href={items.links.next}
-                                    className="px-4 py-2 rounded-md text-white bg-[#6B7DFF] hover:bg-[#8297ff] transition-colors"
-                                >
-                                    Next
-                                </Link>
-                            ) : (<span className="bg-gray-100 px-4 py-2 shadow-md rounded-md text-gray-400">Next</span>)}
-                        </div>
+                        <Pagination values={meta} />
                     </div>
 
                     {/* Right Side - Order Cart (Desktop Only) */}

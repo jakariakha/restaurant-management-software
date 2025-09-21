@@ -22,7 +22,7 @@ class InstallController extends Controller
             return redirect('/login')->with('error', 'Application already installed.');
         }
 
-        return inertia('Install/Index');
+        return inertia('Install/Install');
     }
 
     public function store(Request $request)

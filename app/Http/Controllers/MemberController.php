@@ -15,7 +15,7 @@ class MemberController extends Controller
             // Fetch members
             $members = Member::paginate(10);
 
-            return inertia('Members/Index', ['members' => $members]);
+            return inertia('Members/Members', ['members' => $members]);
 
         } catch (Exception $e) {
             return redirect()->back()->with('error', 'Failed to load members: ' . $e->getMessage());

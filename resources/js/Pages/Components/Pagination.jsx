@@ -13,7 +13,7 @@ export const Pagination = ({ values }) => {
                     {values.prev_page_url ? (
                         <Link
                             href={values.prev_page_url}
-                            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            className="mr-2 px-4 py-2 rounded-md text-white bg-[#6B7DFF] hover:bg-[#8297ff] transition-colors"
                         >
                             Previous
                         </Link>
@@ -30,7 +30,7 @@ export const Pagination = ({ values }) => {
                     {values.next_page_url ? (
                         <Link
                             href={values.next_page_url}
-                            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            className="px-4 py-2 rounded-md text-white bg-[#6B7DFF] hover:bg-[#8297ff] transition-colors"
                         >
                             Next
                         </Link>

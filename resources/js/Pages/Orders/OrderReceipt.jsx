@@ -78,7 +78,7 @@ export const OrderReceipt = forwardRef(({ order }, ref) => {
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap'
               }}>
-                {item?.item?.name ? item.item.name : item.name || 'Unknown Item'}
+                {item?.item?.name ? item.item.name : item.name || 'N/A'}
               </td>
               <td style={{ textAlign: 'center', paddingBottom: '3px' }}>
                 {item.quantity || 0}

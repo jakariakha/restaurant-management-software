@@ -32,7 +32,6 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
                     : cartItem
             ));
         } else {
-            console.log(item);
             const newItem = {
                 id: item.id,
                 name: item.name,
@@ -41,7 +40,6 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
             };
 
             setCart([...cart, newItem]);
-            console.log(cart)
         }
         // // Auto-open cart on mobile when item is added
         // if (window.innerWidth < 1024) {
@@ -111,7 +109,6 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
     }
 
     const handleStaffSelect = (staff) => {
-        console.log("Selected staff:", staff);
         const staffId = staff.id;
 
         setData('staff_id', staffId);
@@ -119,9 +116,6 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
     }
 
     const handleStaffConfirm = () => {
-
-        console.log(cart);
-
         setIsStaffModalOpen(false);
 
         post('/orders', {
@@ -135,8 +129,6 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
                 setData('staff_id', '');
             }
         });
-
-        console.log("Order submitted:", data);
     };
 
     const isDisabled = !data.payment_method || cart.length === 0;
@@ -184,9 +176,7 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
                 });
             }  
         }, 500);
-
-        console.log('Search query:', searchQuery);
-
+        
         return () => clearTimeout(timeout);
 
     }, [searchQuery]);

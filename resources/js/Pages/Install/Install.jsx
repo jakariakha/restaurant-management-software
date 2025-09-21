@@ -12,7 +12,7 @@ const formItems = [
     { label: 'Confirm Password', name: 'password_confirmation', type: 'password', placeholder: 'Confirm password' },
 ]
 
-export default function Index() {
+export default function Install() {
     const { data, setData, post, processing } = useForm({
         name: '',
         email: '',

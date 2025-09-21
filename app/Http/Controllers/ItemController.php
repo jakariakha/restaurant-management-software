@@ -22,7 +22,17 @@ class ItemController extends Controller
             ->paginate(10);
 
         return inertia('Items/Items', [
-            'items' => ItemResource::collection($items),
+            'items' => ItemResource::collection($items)
+                ->additional([
+                    'meta' => [
+                        'from' => $items->firstItem(),
+                        'to' => $items->lastItem(),
+                        'prev_page_url' => $items->previousPageUrl(),
+                        'next_page_url' => $items->nextPageUrl(),
+                        'current_page' => $items->currentPage(),
+                        'last_page' => $items->lastPage(),
+                    ],
+                ]),
         ]);
     }
     
@@ -113,17 +123,16 @@ class ItemController extends Controller
     public function update(Request $request, $id)
     {
         try {
-          
             // Validate the request data
             $request->validate([
-                'name' => 'required|string|max:255',
-                'image' => 'nullable|image|max:5048',
+                'name' => 'required|string',
+                'image' => 'nullable|image|max:10240',
                 'menu_id' => 'required|exists:menus,id',
                 'category_id' => 'required|exists:categories,id',
                 'cost_price' => 'required|numeric|min:0',
                 'selling_price' => 'required|numeric|min:0',
                 'quantity' => 'required|integer|min:0',
-                'description' => 'nullable|string|max:1000',
+                'description' => 'nullable|string',
             ]);
 
             $item = Item::findOrFail($id);

@@ -36,18 +36,12 @@ export default function AddItem({ menus, categories }) {
         parseInt(data.cost_price);
         parseInt(data.selling_price);
         parseInt(data.quantity);
-        console.log(data);
+
         post('/items', {
             forceFormData: true,
         });
     }
-
-
-
-    //   useEffect(() => {
-    //     if (errors.email) toast.error(errors.email);
-    // }, [errors]);
-
+    
     const isDisabled = !data.name?.trim() || !data.menu_id?.trim() || !data.category_id?.trim() || !data.cost_price || !data.selling_price || !data.quantity;
 
     return (

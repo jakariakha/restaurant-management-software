@@ -23,7 +23,7 @@ class AuthController extends Controller
         // Minimal login validation
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required|string|min:8|max:16',
+            'password' => 'required|string',
         ]);
 
         try {

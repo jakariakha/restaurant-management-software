@@ -26,12 +26,25 @@ class ReportController extends Controller
             ->whereBetween('created_at', [$startDate, $endDate])
             ->sum('total');
 
-        // Total Profit in date range
+        // Total profit in date range
         $totalProfit = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id') // join with orders to filter by order date
             ->whereBetween('orders.created_at', [$startDate, $endDate])
             ->selectRaw('SUM(order_items.profit) as profit')
             ->value('profit');
+        
+        // Total expenses in date range
+        $totalExpenses = DB::table('expenses')
+            ->whereBetween('date', [$startDate, $endDate])
+            ->sum('amount');
+        
+        // Total stock cost in date range
+        $totalStockCost = DB::table('stocks')
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->sum('price');
+        
+        // Net profit
+        $totalNetProfit = $totalProfit - ($totalExpenses + $totalStockCost);
 
         // Total items sold in date range
         $totalItemsSold = DB::table('order_items')
@@ -53,7 +66,7 @@ class ReportController extends Controller
             )
             ->groupBy('items.id', 'items.name')
             ->orderByDesc('total_per_item')
-            ->paginate(10);
+            ->paginate(26);
 
 
         // Total cash payments
@@ -71,6 +84,7 @@ class ReportController extends Controller
         $salesData = [
             'totalSales' => $totalSales,
             'totalProfit' => $totalProfit,
+            'totalNetProfit' => $totalNetProfit,
             'totalOrders' => $totalOrders,
             'totalItemsSold' => $totalItemsSold,
             'totalCashPayments' => $totalCashPayments,
@@ -91,7 +105,8 @@ class ReportController extends Controller
             $request->input('start_date'),
             $request->input('end_date')
         );
-        // dd($startDate, $endDate);
+
+        // Total expenses in date range
         $totalExpenses = DB::table('expenses')
             ->whereBetween('date', [$startDate, $endDate])
             ->sum('amount');
@@ -100,7 +115,7 @@ class ReportController extends Controller
         $expenses = DB::table('expenses')
             ->whereBetween('date', [$startDate, $endDate])
             ->latest()
-            ->paginate(10);
+            ->paginate(26);
 
         $expenseData = [
             'totalExpenses' => $totalExpenses,

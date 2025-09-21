@@ -4,16 +4,16 @@ import { FiEdit, FiTrash2, FiInfo } from "react-icons/fi";
 import { IoReceiptOutline } from "react-icons/io5";
 import { LuSlidersHorizontal } from "react-icons/lu";
 import { useReactToPrint } from "react-to-print";
-import { usePage } from "@inertiajs/react";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
 
 import MainLayout from "../Layouts/MainLayout";
 import { OrderReceipt } from "./OrderReceipt";
 import { ConfirmationModal } from "../Components/ConfirmationModal";
 import { Pagination } from "../Components/Pagination";
-
+import { ClearButton } from "../Components/ClearButton";
 
 export default function Orders({ orders }) {
-    const { auth } = usePage().props;
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
 
@@ -51,6 +51,7 @@ export default function Orders({ orders }) {
     };
 
     const [showFilters, setShowFilters] = useState(false);
+
     const filterOptions = ["Date", "Member ID", "Admin Name", "Staff Name", "Customer Mobile", "Order Number"];
     const filterType = {
         "Date": "date",
@@ -64,6 +65,7 @@ export default function Orders({ orders }) {
     const [selectedFilter, setSelectedFilter] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
 
+    // Handle search
     const handleSearch = (searchTerm) => {
         if (!searchTerm.trim() && !selectedFilter) {
             router.get('/orders', {}, { preserveState: true, replace: true });
@@ -76,14 +78,76 @@ export default function Orders({ orders }) {
         }
     }
 
-    useEffect(() => {
-        if (!selectedFilter) {
-            setSearchTerm("");
-            router.get('/orders', {}, { preserveState: true, replace: true });
-        }
-    }, [selectedFilter]);
+    // Clear search
+    const handleSearchClear = () => {
+        setSearchTerm("");
+        router.get('/orders', {}, { preserveState: true, replace: true });
+    }
 
     const isDisabled = selectedFilter === 'Customer Mobile' && (11 > searchTerm.length || 11 < searchTerm.length);
+
+    // Download PDF
+    const downloadPDF = () => {
+        const doc = new jsPDF();
+
+        // Title & Date Range
+        doc.setFontSize(16);
+        doc.text("Orders Report", 14, 20);
+        doc.setFontSize(12);
+        doc.text(`Generated on: ${new Date().toLocaleDateString()} • ${new Date().toLocaleTimeString()}`, 14, 28);
+        doc.text(`Total Orders: ${orders.data.length}`, 14, 34);
+
+        // Y position tracker
+        let currentY = 20 + 23; // initial top margin
+        const pageMargin = 14; // left/right margin
+        const spacingBetweenOrders = 10;
+
+        orders.data.forEach((order, index) => {
+            const pageHeight = doc.internal.pageSize.getHeight();
+
+            // Header height (Order details)
+            const headerHeight = 35;
+
+            // We will draw table first to measure it dynamically
+            let tableColumn = ["Item Name", "Quantity", "Selling Price", "Total"];
+            let tableRows = order.order_items.map(item => [
+                item.item?.name || "N/A",
+                item.quantity,
+                item.selling_price,
+                item.total,
+            ]);
+
+            // Estimate: startY = currentY + headerHeight
+            if (currentY + headerHeight + tableRows.length * 10 > pageHeight) {
+                doc.addPage();
+                currentY = 20; // reset Y for new page
+            }
+
+            // Draw Order Header
+            doc.setFontSize(10);
+            doc.text(`Order #${order.id}`, pageMargin, currentY);
+            doc.text(`Created by: ${order.created_by?.name || 'N/A'}`, pageMargin, currentY + 6);
+            doc.text(`Date: ${new Date(order.created_at).toLocaleDateString()} • ${new Date(order.created_at).toLocaleTimeString()}`, pageMargin, currentY + 12);
+            doc.text(`Customer Mobile: ${order.customer_mobile_number || 'N/A'}`, pageMargin, currentY + 18);
+            doc.text(`Total: ${order.total} Taka`, pageMargin, currentY + 24);
+            doc.text(`Payment Method: ${order.payment_method}`, pageMargin, currentY + 30);
+
+            // Draw Table
+            autoTable(doc, {
+                startY: currentY + headerHeight,
+                head: [tableColumn],
+                body: tableRows,
+                theme: "grid",
+                headStyles: { fillColor: [33, 150, 243] },
+                alternateRowStyles: { fillColor: [240, 240, 240] },
+                margin: { top: 0 },
+            });
+
+            // Update currentY for next order
+            currentY = doc.lastAutoTable.finalY + spacingBetweenOrders;
+        });
+        doc.save("Orders_Report.pdf");
+    };
 
     return (
         <>
@@ -96,7 +160,7 @@ export default function Orders({ orders }) {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     {/* Header Section */}
                     <div className="mb-8">
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div className="flex flex-col md:flex-row lg:items-center lg:justify-between gap-4">
                             <div>
                                 <h1 className="text-3xl font-bold text-gray-900">Orders Management</h1>
                                 <p className="text-gray-600 mt-1">Manage your orders efficiently</p>
@@ -108,29 +172,19 @@ export default function Orders({ orders }) {
                                     value={searchTerm || ''}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     placeholder="Search orders..."
-                                    className="w-full sm:w-64 px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-full max-w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
+
                                 <button
                                     type="button"
-                                    disabled={isDisabled}
+                                    disabled={isDisabled || !searchTerm.trim() || !selectedFilter}
                                     className="ml-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium disabled:cursor-not-allowed disabled:opacity-50"
                                     onClick={() => handleSearch(searchTerm)}
                                 >
                                     Search
                                 </button>
 
-                                {selectedFilter && (
-                                    <button
-                                        type="button"
-                                        className="bg-red-100 ml-2 text-gray-600 rounded-lg"
-                                        onClick={() => {
-                                            setSelectedFilter(null);
-                                            setSearchTerm("");
-                                        }}
-                                    >
-                                        <span className="p-2 text-sm text-red-400">Clear</span>
-                                    </button>
-                                )}
+                                {searchTerm.trim() && <ClearButton handleClear={handleSearchClear} />}
                             </div>
 
                             <div className="flex items-center gap-3">
@@ -143,11 +197,11 @@ export default function Orders({ orders }) {
                                     </button>
 
                                     {showFilters && (
-                                        <div className="absolute mt-2 sm:top-0 sm:right-full sm:mr-2 w-48 bg-white border border-gray-300 rounded-xl shadow-lg p-4 z-10">
+                                        <div className="absolute sm:top-12 sm:right-0 sm:mr-2 w-48 bg-white border border-gray-300 rounded-xl shadow-lg p-4 z-10">
                                             {filterOptions.map((option) => (
                                                 <button
                                                     key={option}
-                                                    className="w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition"
+                                                    className={`w-full text-left px-3 py-2 rounded ${selectedFilter === option ? 'bg-gray-100' : ''} hover:bg-gray-100 transition`}
                                                     onClick={() => {
                                                         setShowFilters(!showFilters);
                                                         setSelectedFilter(option);
@@ -162,17 +216,27 @@ export default function Orders({ orders }) {
                                 </div>
 
                                 {/* Add Order Button */}
-                                    <Link
-                                        href="/home"
-                                        className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-4 sm:px-6 py-2 sm:py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium text-sm sm:text-base whitespace-nowrap"
-                                    >
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                                        </svg>
-                                        <span className="xs:inline">Add Order</span>
-                                    </Link>
+                                <Link
+                                    href="/home"
+                                    className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-4 sm:px-6 py-2 sm:py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium text-sm sm:text-base whitespace-nowrap"
+                                >
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                    </svg>
+                                    <span className="xs:inline">Add Order</span>
+                                </Link>
                             </div>
                         </div>
+                    </div>
+
+                    <div className="flex justify-end mb-4">
+                         <button
+                        onClick={downloadPDF}
+                        disabled={orders.data.length === 0}
+                        className="mt-2 sm:mt-0 px-4 py-2 bg-indigo-400 text-white font-medium rounded-lg hover:bg-indigo-400 disabled:bg-indigo-300 transition duration-150"
+                    >
+                        Download PDF
+                    </button>
                     </div>
 
                     {/* Mobile View */}
@@ -200,14 +264,16 @@ export default function Orders({ orders }) {
 
                                 {/* Action Buttons */}
                                 <div className="flex flex-wrap gap-2 mt-2">
-                                    <button onClick={() => { setSelectedOrder({
-                                        id: order.id,
-                                        created_at: order.created_at,
-                                        order_items: order.order_items,
-                                        total: order.total,
-                                        payment_method: order.payment_method,
-                                        customer_mobile: order.customer_mobile,
-                                    }); handleOrderChange(); }} className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md">
+                                    <button onClick={() => {
+                                        setSelectedOrder({
+                                            id: order.id,
+                                            created_at: order.created_at,
+                                            order_items: order.order_items,
+                                            total: order.total,
+                                            payment_method: order.payment_method,
+                                            customer_mobile: order.customer_mobile,
+                                        }); handleOrderChange();
+                                    }} className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md">
                                         <IoReceiptOutline className="w-4 h-4" />
                                         Receipt
                                     </button>
@@ -318,8 +384,8 @@ export default function Orders({ orders }) {
                         </div>
                     </div>
 
-                {/* Pagination */}
-                <Pagination values={orders} />
+                    {/* Pagination */}
+                    <Pagination values={orders} />
                 </div>
 
                 {/* Confirmation Modal */}

@@ -7,7 +7,6 @@ use App\Models\Menu;
 use App\Models\User;
 use App\Models\Order;
 use Illuminate\Http\Request;
-
 use App\Http\Resources\ItemResource;
 use LogsActivity; // To log activities
 
@@ -16,13 +15,9 @@ class HomeController extends Controller
     //
     public function index(Request $request)
     {
-        $filterQuery = $request->query('filter');
+        $filterQuery = str_replace('_', ' ', $request->query('filter'));
 
-        $searchQuery = $request->query('query');
-
-        $orderId = $request->query('order_id');
-
-        // Render the home page with menus, new items, and all items
+        $searchQuery = str_replace('_', ' ', $request->query('search'));
 
         // Fetch menus for the home page
         $menus = Menu::all();
@@ -30,7 +25,7 @@ class HomeController extends Controller
         // Fetch the latest 5 items based on the query
         $newItems = Item::baseQuery($filterQuery, $searchQuery)
             ->latest()
-            ->take(5)
+            ->take(4)
             ->get();
         
         // Fetch all items
@@ -43,7 +38,15 @@ class HomeController extends Controller
         return inertia('Home', [
             'menus' => $menus,
             'newItems' => ItemResource::collection($newItems),
-            'items' => ItemResource::collection($items),
+            'items'    => ItemResource::collection($items),
+            'meta' => [
+                'from' => $items->firstItem(),
+                'to' => $items->lastItem(),
+                'prev_page_url' => $items->previousPageUrl(),
+                'next_page_url' => $items->nextPageUrl(),
+                'current_page' => $items->currentPage(),
+                'last_page' => $items->lastPage(),
+            ],
             'staffs' => $staffs
         ]);
     }

@@ -27,6 +27,18 @@ export default function SalesReport({ salesData }) {
       bg: "bg-blue-100",
     },
     {
+      title: "Total Net Profit",
+      value: `৳${salesData.totalNetProfit > 0 ? salesData.totalNetProfit : 0}`,
+      icon: <TbCoinTaka className="w-6 h-6 text-blue-600" />,
+      bg: "bg-blue-100",
+    },
+    {
+      title: "Total Net Loss",
+      value: `৳${salesData.totalNetProfit < 0 ? Math.abs(salesData.totalNetProfit) : 0}`,
+      icon: <TbCoinTaka className="w-6 h-6 text-red-600" />,
+      bg: "bg-red-100",
+    },
+    {
       title: "Total Orders",
       value: salesData.totalOrders ?? 0,
       icon: <LuReceiptText className="w-6 h-6 text-blue-600" />,
@@ -55,7 +67,7 @@ export default function SalesReport({ salesData }) {
   const [startDate, setStartDate] = useState(salesData?.startDate ?? "");
   const [endDate, setEndDate] = useState(salesData?.endDate ?? "");
   const [isApplying, setIsApplying] = useState(false);
-
+  
   const applyDateRange = () => {
     if (new Date(startDate) > new Date(endDate)) {
       toast.error("Start date cannot be later than end date.");
@@ -88,16 +100,18 @@ export default function SalesReport({ salesData }) {
     // Summary BEFORE table
     doc.text(`Total Sales: ${salesData.totalSales}`, 14, 38);
     doc.text(`Total Profit: ${salesData.totalProfit}`, 14, 44);
-    doc.text(`Total Orders: ${salesData.totalOrders}`, 14, 50);
-    doc.text(`Total Items Sold: ${salesData.totalItemsSold}`, 14, 56);
+    doc.text(`Total Net Profit: ${salesData.totalNetProfit > 0 ? salesData.totalNetProfit : 0}`, 14, 50);
+    doc.text(`Total Net Loss: ${salesData.totalNetProfit < 0 ? Math.abs(salesData.totalNetProfit) : 0}`, 14, 56);
+    doc.text(`Total Orders: ${salesData.totalOrders}`, 14, 62);
+    doc.text(`Total Items Sold: ${salesData.totalItemsSold}`, 14, 68);
 
     // Table
     const tableColumn = ["Item Name", "Quantity Sold", "Total", "Profit"];
     const tableRows = salesData.itemsSold.data.map(item => [
-      item.name,
-      item.total_quantity_per_item,
-      item.total_per_item,
-      item.profit_per_item,
+      item?.name ?? 'N/A',
+      item.total_quantity_per_item ?? 0,
+      item.total_per_item ?? 0,
+      item.profit_per_item ?? 0,
     ]);
 
     autoTable(doc, {
@@ -109,7 +123,7 @@ export default function SalesReport({ salesData }) {
       alternateRowStyles: { fillColor: [240, 240, 240] },
     });
 
-    doc.save(`Sales_Report_${startDate || "all"}_to_${endDate || "all"}.pdf`);
+    doc.save(`Sales_Report_${startDate || new Date().toISOString().split("T")[0]}_to_${endDate || new Date().toISOString().split("T")[0]}.pdf`);
   };
 
 

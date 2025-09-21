@@ -63,56 +63,33 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // Menu Routes
-        Route::get('/menus', [MenuController::class, 'index'])->name('menus.index');
-        Route::get('/menus/create', [MenuController::class, 'create'])->name('menus.create');
-        Route::post('/menus', [MenuController::class, 'store'])->name('menus.store');
-        Route::get('/menus/{id}/edit', [MenuController::class, 'edit'])->name('menus.edit');
-        Route::put('/menus/{id}', [MenuController::class, 'update'])->name('menus.update');
-        Route::delete('/menus/{id}', [MenuController::class, 'destroy'])->name('menus.destroy');
+        Route::resource('/menus', MenuController::class);
 
         // Category Routes
-        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
-        Route::get('/categories/create', [CategoryController::class, 'create'])->name('categories.create');
-        Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
-        Route::get('/categories/{id}/edit', [CategoryController::class, 'edit'])->name('categories.edit');
-        Route::put('/categories/{id}', [CategoryController::class, 'update'])->name('categories.update');
-        Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+        Route::resource('/categories', CategoryController::class);
 
         // Expense Routes
-        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
-        Route::get('/expenses/create', [ExpenseController::class, 'create'])->name('expenses.create');
-        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
-        Route::get('/expenses/{id}/edit', [ExpenseController::class, 'edit'])->name('expenses.edit');
-        Route::put('/expenses/{id}', [ExpenseController::class, 'update'])->name('expenses.update');
-        Route::delete('/expenses/{id}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
-
-        // Stock Routes
-        Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');
-        Route::get('/stocks/create', [StockController::class, 'create'])->name('stocks.create');
-        Route::post('/stocks', [StockController::class, 'store'])->name('stocks.store');
-        Route::get('/stocks/{id}/edit', [StockController::class, 'edit'])->name('stocks.edit');
-        Route::put('/stocks/{id}', [StockController::class, 'update'])->name('stocks.update');
-        Route::delete('/stocks/{id}', [StockController::class, 'destroy'])->name('stocks.destroy');
+        Route::resource('/expenses', ExpenseController::class);
         
+        // Stock Routes
+        Route::resource('/stocks', StockController::class);
+
         // History Routes
-        Route::get('histories', [HistoryController::class, 'index'])->name('history.index');
-        Route::delete('histories/{id}', [HistoryController::class, 'destroy'])->name('history.destroy');
+        Route::group(['prefix' => 'histories'], function () {
+            Route::get('/', [HistoryController::class, 'index'])->name('history.index');
+            Route::delete('/{id}', [HistoryController::class, 'destroy'])->name('history.destroy');
+        });
 
         // Report Routes
         Route::get('reports/sales', [ReportController::class, 'sales'])->name('index.sales');
         Route::get('reports/expenses', [ReportController::class, 'expenses'])->name('index.expenses');
 
         //Member Routes
-        Route::get('/members', [MemberController::class, 'index'])->name('members.index');
-        Route::get('/members/create', [MemberController::class, 'create'])->name('members.create');
-        Route::post('/members', [MemberController::class, 'store'])->name('members.store');
-        Route::get('/members/{id}/edit', [MemberController::class, 'edit'])->name('members.edit');
-        Route::put('/members/{id}', [MemberController::class, 'update'])->name('members.update');
-        Route::delete('/members/{id}', [MemberController::class, 'destroy'])->name('members.destroy');
+        Route::resource('/members', MemberController::class);
 
         // Member Orders Route
         Route::get('/members/{mobile_number}/orders', [MemberController::class, 'memberOrders'])->name('members.orders');
-
+        
         // Settings Routes
         Route::prefix('settings')->group(function () {
             Route::get('/', [SettingController::class, 'settings'])->name('settings');
@@ -126,17 +103,17 @@ Route::middleware('auth')->group(function () {
         ->get('/users', [UserController::class, 'index'])
         ->name('users.index');
 
-    Route::middleware('permission:create_staff')->group(function () {
-        Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
-        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::middleware('permission:create_staff')->prefix('users')->group(function () {
+        Route::get('/create', [UserController::class, 'create'])->name('users.create');
+        Route::post('/', [UserController::class, 'store'])->name('users.store');
     });
        
 
-    Route::middleware('permission:update_staff')->group(function () {
-        Route::get('/users/{id}/edit', [UserController::class, 'edit'])->name('users.edit');
-        Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
+    Route::middleware('permission:update_staff')->prefix('users')->group(function () {
+        Route::get('/{id}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('/{id}', [UserController::class, 'update'])->name('users.update');
     });
-
+    
     Route::middleware('permission:delete_staff')->group(function () {
         Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
     });
@@ -146,31 +123,31 @@ Route::middleware('auth')->group(function () {
         ->get('/items', [ItemController::class, 'index'])
         ->name('items.index');
 
-    Route::middleware('permission:create_item')->group(function () {
-        Route::get('/items/create', [ItemController::class, 'create'])->name('items.create');
-        Route::post('/items', [ItemController::class, 'store'])->name('items.store');
+    Route::middleware('permission:create_item')->prefix('items')->group(function () {
+        Route::get('/create', [ItemController::class, 'create'])->name('items.create');
+        Route::post('/', [ItemController::class, 'store'])->name('items.store');
     });
 
-    Route::middleware('permission:update_item')->group(function () {
-        Route::get('/items/{id}/edit', [ItemController::class, 'edit'])->name('items.edit');
-        Route::put('/items/{id}', [ItemController::class, 'update'])->name('items.update');
+    Route::middleware('permission:update_item')->prefix('items')->group(function () {
+        Route::get('/{id}/edit', [ItemController::class, 'edit'])->name('items.edit');
+        Route::put('/{id}', [ItemController::class, 'update'])->name('items.update');
     });
 
     Route::middleware('permission:delete_item')->delete('/items/{id}', [ItemController::class, 'destroy'])->name('items.destroy');
 
     // Order Routes
-    Route::middleware('permission:view_order')->group(function () {
-        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-        Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
+    Route::middleware('permission:view_order')->prefix('orders')->group(function () {
+        Route::get('/', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/{id}', [OrderController::class, 'show'])->name('orders.show');
     });
   
     Route::middleware('permission:create_order')->group(function () {
         Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     });
 
-    Route::middleware('permission:update_order')->group(function () {
-        Route::get('/orders/{id}/edit', [OrderController::class, 'edit'])->name('orders.edit');
-        Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
+    Route::middleware('permission:update_order')->prefix('orders')->group(function () {
+        Route::get('/{id}/edit', [OrderController::class, 'edit'])->name('orders.edit');
+        Route::put('/{id}', [OrderController::class, 'update'])->name('orders.update');
     });
 
     Route::middleware('permission:delete_order')->delete('/orders/{id}', [OrderController::class, 'destroy'])->name('orders.destroy');
