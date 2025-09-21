@@ -11,7 +11,7 @@ class StockController extends Controller
     public function index()
     {
         try {
-            $stocks = Stock::latest()->paginate(10);
+            $stocks = Stock::latest()->cursorPaginate(10);
             return inertia('Stocks/Stocks', [
                 'stocks' => $stocks
             ]);
@@ -34,9 +34,9 @@ class StockController extends Controller
     {
         try {
             $request->validate([
-                'name' => 'required|string|max:255|unique:stocks,name',
+                'name' => 'required|string',
                 'price' => 'required|numeric|min:0',
-                'quantity' => 'required|string|max:255',
+                'quantity' => 'required|string',
                 'description' => 'nullable|string',
             ]);
 

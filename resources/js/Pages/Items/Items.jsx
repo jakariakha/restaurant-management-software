@@ -6,7 +6,7 @@ import MainLayout from "../Layouts/MainLayout";
 import { ConfirmationModal } from "../Components/ConfirmationModal";
 import { Pagination } from "../Components/Pagination";
 
-export default function Items({ items }) {
+export default function Items({ items, meta }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
 
@@ -213,7 +213,7 @@ export default function Items({ items }) {
                 </div>
                 
                 {/* Pagination */}
-                <Pagination values={items.meta} />
+                <Pagination values={meta} />
                 
             </div>
 

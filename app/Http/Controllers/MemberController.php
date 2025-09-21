@@ -13,7 +13,7 @@ class MemberController extends Controller
     {
         try {
             // Fetch members
-            $members = Member::paginate(10);
+            $members = Member::cursorPaginate(10);
 
             return inertia('Members/Members', ['members' => $members]);
 

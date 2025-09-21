@@ -22,17 +22,15 @@ class ItemController extends Controller
             ->paginate(10);
 
         return inertia('Items/Items', [
-            'items' => ItemResource::collection($items)
-                ->additional([
-                    'meta' => [
-                        'from' => $items->firstItem(),
-                        'to' => $items->lastItem(),
-                        'prev_page_url' => $items->previousPageUrl(),
-                        'next_page_url' => $items->nextPageUrl(),
-                        'current_page' => $items->currentPage(),
-                        'last_page' => $items->lastPage(),
-                    ],
-                ]),
+            'items' => ItemResource::collection($items),
+            'meta' => [
+                'from' => $items->firstItem(),
+                'to' => $items->lastItem(),
+                'prev_page_url' => $items->previousPageUrl(),
+                'next_page_url' => $items->nextPageUrl(),
+                'current_page' => $items->currentPage(),
+                'last_page' => $items->lastPage(),
+            ],
         ]);
     }
     

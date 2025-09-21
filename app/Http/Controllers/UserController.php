@@ -26,8 +26,8 @@ class UserController extends Controller
                         $q->where('name', 'staff');
                     });
                 })
-                ->paginate(10);
-            
+                ->cursorPaginate(10);
+
             return inertia('Users/Users', ['users' => $users]);
             
         } catch (Exception $e) {

@@ -1,12 +1,11 @@
 import { Link } from "@inertiajs/react";
 
 export const Pagination = ({ values }) => {
+    console.log(values);
     return (
         <>
             <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div className="text-sm text-gray-700">
-                    Showing <span className="font-medium">{values.from}</span> to <span className="font-medium">{values.to}</span> of{' '}
-                    <span className="font-medium">{values.total}</span> results
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -23,9 +22,9 @@ export const Pagination = ({ values }) => {
                         </span>
                     )}
 
-                    <span className="px-3 py-2 text-sm text-gray-700">
+                    {values.current_page && <span className="px-3 py-2 text-sm text-gray-700">
                         Page {values.current_page} of {values.last_page}
-                    </span>
+                    </span>}
 
                     {values.next_page_url ? (
                         <Link

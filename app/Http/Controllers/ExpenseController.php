@@ -10,7 +10,7 @@ class ExpenseController extends Controller
     // Show the list of expenses
     public function index()
     {
-        $expenses = Expense::paginate(10);
+        $expenses = Expense::cursorPaginate(10);
         return inertia('Expenses/Expenses', [
             'expenses' => $expenses
         ]);

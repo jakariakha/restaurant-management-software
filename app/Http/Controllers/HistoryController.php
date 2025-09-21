@@ -19,7 +19,7 @@ class HistoryController extends Controller
                 });
             })
             ->latest()
-            ->paginate(10);
+            ->cursorPaginate(10);
 
         return inertia('Histories', [
             'histories' => $histories

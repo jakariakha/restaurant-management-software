@@ -57,7 +57,7 @@ class OrderController extends Controller
                 $orders->where('customer_mobile', 'LIKE', "%{$customerMobile}%");
             }
 
-            $orders = $orders->latest()->paginate(10)->appends($request->query());
+            $orders = $orders->latest()->cursorPaginate(10)->appends($request->query());
 
             return inertia('Orders/Orders', [
                 'orders' => $orders
