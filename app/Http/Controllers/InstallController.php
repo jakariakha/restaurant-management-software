@@ -37,7 +37,7 @@ class InstallController extends Controller
                 'email' => 'required|string|max:255',
                 'mobile' => 'required|string|max:255',
                 'address' => 'required|string|max:255',
-                'password' => 'required|string|min:8|max:16|confirmed',
+                'password' => 'required|string|confirmed',
             ]);
 
             // Check DB connection (using .env config)

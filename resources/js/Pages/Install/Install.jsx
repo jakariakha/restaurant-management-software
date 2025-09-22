@@ -44,7 +44,7 @@ export default function Install() {
         }
     }, [flash]);
 
-    const isDisabled = data.name.trim() === '' || data.email.trim() === '' || data.mobile.trim() === '' || data.address.trim() === '' || data.password.length < 8 || data.password.length > 16 || data.password !== data.password_confirmation;
+    const isDisabled = data.name.trim() === '' || data.email.trim() === '' || data.mobile.trim() === '' || data.address.trim() === '' || data.password !== data.password_confirmation;
 
     return (
         <div className="min-h-screen p-8 flex items-center justify-center bg-gray-50">
