@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->string('customer_mobile', 11)->nullable();
-            $table->unsignedInteger('member_id')->nullable();
+            $table->string('member_id')->nullable();
             $table->foreign('member_id')->references('member_id')->on('members')->nullOnDelete();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('staff_id')->nullable()->constrained('users')->nullOnDelete();
