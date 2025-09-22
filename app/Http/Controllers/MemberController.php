@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Member;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class MemberController extends Controller
 {
@@ -28,18 +31,18 @@ class MemberController extends Controller
     {
         return inertia('Members/AddMember');
     }
-
-        // Store new user
+    
+    // Store new user
     public function store(Request $request)
     {
         try {
             // Validate the request data
             $data = $request->validate([
-                'member_id' => ['required', 'integer', 'unique:members,member_id'],
-                'name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'email', 'unique:members,email'],
-                'mobile_number' => ['required', 'string', 'unique:members,mobile_number'],
-                'address' => ['required', 'string'],
+                'member_id' => 'required|string|unique:members,member_id',
+                'name' => 'required|string|max:255',
+                'email' => 'required|email|unique:members,email',
+                'mobile_number' => 'required|string|unique:members,mobile_number',
+                'address' => 'required|string',
             ]);
 
             // Create member
