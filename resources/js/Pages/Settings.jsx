@@ -75,9 +75,6 @@ export default function Settings({ auth }) {
                                             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6B7DFF] focus:border-transparent"
                                             placeholder="Enter your full name"
                                         />
-                                        {profileForm.errors.name && (
-                                            <p className="text-red-500 text-sm mt-1">{profileForm.errors.name}</p>
-                                        )}
                                     </div>
 
                                     <div>
@@ -91,12 +88,9 @@ export default function Settings({ auth }) {
                                             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6B7DFF] focus:border-transparent"
                                             placeholder="Enter your email address"
                                         />
-                                        {profileForm.errors.email && (
-                                            <p className="text-red-500 text-sm mt-1">{profileForm.errors.email}</p>
-                                        )}
                                     </div>
 
-                                      <div>
+                                    <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
                                             Mobile Number
                                         </label>
@@ -107,9 +101,19 @@ export default function Settings({ auth }) {
                                             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6B7DFF] focus:border-transparent"
                                             placeholder="Enter your mobile number"
                                         />
-                                        {profileForm.errors.mobile_number && (
-                                            <p className="text-red-500 text-sm mt-1">{profileForm.errors.mobile_number}</p>
-                                        )}
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            Address
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={profileForm.data.address}
+                                            onChange={e => profileForm.setData('address', e.target.value)}
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6B7DFF] focus:border-transparent"
+                                            placeholder="Enter your address"
+                                        />
                                     </div>
 
                                     <div className="flex justify-end">
@@ -140,9 +144,6 @@ export default function Settings({ auth }) {
                                             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6B7DFF] focus:border-transparent"
                                             placeholder="Enter your new password"
                                         />
-                                        {passwordForm.errors.password && (
-                                            <p className="text-red-500 text-sm mt-1">{passwordForm.errors.password}</p>
-                                        )}
                                     </div>
 
                                     <div>
@@ -156,9 +157,6 @@ export default function Settings({ auth }) {
                                             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#6B7DFF] focus:border-transparent"
                                             placeholder="Confirm your new password"
                                         />
-                                        {passwordForm.errors.password_confirmation && (
-                                            <p className="text-red-500 text-sm mt-1">{passwordForm.errors.password_confirmation}</p>
-                                        )}
                                     </div>
 
                                     <div className="flex justify-end">
