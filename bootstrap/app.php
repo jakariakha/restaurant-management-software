@@ -34,7 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        if (App::environment('local')) {
+        if (App::environment('production')) {
             app(ExceptionRegistrar::class)->handle($exceptions);
         }
     })->create();

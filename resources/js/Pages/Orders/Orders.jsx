@@ -1,5 +1,6 @@
 import { Link, router } from "@inertiajs/react";
 import { useState, useRef, useEffect } from "react";
+import { usePage } from "@inertiajs/react";
 import { FiEdit, FiTrash2, FiInfo } from "react-icons/fi";
 import { IoReceiptOutline } from "react-icons/io5";
 import { LuSlidersHorizontal } from "react-icons/lu";
@@ -14,6 +15,8 @@ import { Pagination } from "../Components/Pagination";
 import { ClearButton } from "../Components/ClearButton";
 
 export default function Orders({ orders }) {
+    const { auth } = usePage().props;
+
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
 
@@ -88,6 +91,8 @@ export default function Orders({ orders }) {
 
     // Download PDF
     const downloadPDF = () => {
+        if (auth.user.role !== 'super_admin') return;
+        
         const doc = new jsPDF();
 
         // Title & Date Range
@@ -229,7 +234,7 @@ export default function Orders({ orders }) {
                         </div>
                     </div>
 
-                    <div className="flex justify-end mb-4">
+                   {auth.user.role === 'super_admin' && <div className="flex justify-end mb-4">
                          <button
                         onClick={downloadPDF}
                         disabled={orders.data.length === 0}
@@ -237,7 +242,7 @@ export default function Orders({ orders }) {
                     >
                         Download PDF
                     </button>
-                    </div>
+                    </div>}
 
                     {/* Mobile View */}
                     <div className="sm:hidden space-y-4">

@@ -19,10 +19,6 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 
-// Route::fallback(function () {
-//     return redirect()->back();
-// });
-
 Route::get('/', function () {
     return redirect()->route('login');
 });

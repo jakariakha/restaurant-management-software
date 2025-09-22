@@ -28,7 +28,7 @@ export default function Install() {
     };
 
     const { flash } = usePage().props;
-    console.log(flash)
+    
     // Set the page title
     useEffect(() => {
         document.title = "Install Application";

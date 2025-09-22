@@ -21,8 +21,7 @@ export default function EditMember({ member }) {
         mobile_number: member.mobile_number,
         address: member.address,
     });
-
-    console.log(data.permissions)
+    
     const handleChange = (name, value) => {
         setData(prev => ({ ...prev, [name]: value }));
     };

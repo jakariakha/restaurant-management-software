@@ -1,7 +1,6 @@
 import { Link } from "@inertiajs/react";
 
 export const Pagination = ({ values }) => {
-    console.log(values);
     return (
         <>
             <div className="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">

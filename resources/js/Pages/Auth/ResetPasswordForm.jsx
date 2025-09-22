@@ -12,13 +12,13 @@ const formItems = [
 
 export default function ResetPasswordForm({ token }) {
     const urlParams = new URLSearchParams(window.location.search);
-    const { data, setData, post, processing, errors, setError, reset } = useForm({
+    const { data, setData, post, processing, reset } = useForm({
         email: urlParams.get('email') || '',
         password: '',
         password_confirmation: '',
         token: token || ''
     });
-    console.log(data);
+
     const [showPassword, setShowPassword] = useState(false);
 
     const handleSubmit = (e) => {
