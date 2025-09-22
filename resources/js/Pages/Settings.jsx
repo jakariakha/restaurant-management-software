@@ -98,7 +98,7 @@ export default function Settings({ auth }) {
 
                                       <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                                            Email Address
+                                            Mobile Number
                                         </label>
                                         <input
                                             type="text"
