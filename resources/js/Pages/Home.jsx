@@ -13,7 +13,6 @@ import { ClearButton } from "./Components/ClearButton";
 import { Pagination } from "./Components/Pagination";
 
 export default function Home({ menus, newItems, items, meta, staffs }) {
-    const { flash } = usePage().props;
     const { data, setData, post, processing, reset } = useForm({
         customer_mobile: '',
         member_id: '',
@@ -129,12 +128,11 @@ export default function Home({ menus, newItems, items, meta, staffs }) {
         copyStyles: true,
     });
 
-
     const handleStaffConfirm = () => {
         setIsStaffModalOpen(false);
         post('/orders', {
             onSuccess: (page) => {
-                if (flash.error) {
+                if (page.props.flash?.error) {
                     return;
                 }
                 const orderId = page.props.order_id;
@@ -157,6 +155,7 @@ export default function Home({ menus, newItems, items, meta, staffs }) {
                 setIsOrderSuccessModalOpen(true);
             },
             onError: (error) => {
+                console.log(error)
                 toast.error(error.error)
             }
         });

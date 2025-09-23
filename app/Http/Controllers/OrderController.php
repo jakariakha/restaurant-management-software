@@ -84,7 +84,7 @@ class OrderController extends Controller
             $order = DB::transaction(function () use ($validatedData) {
                 // Preload all item prices to avoid N+1 query
                 $itemIds = collect($validatedData['items'])->pluck('id');
-                $items = Item::whereIn('id', $itemIds)->get(['id', 'selling_price', 'cost_price'])->keyBy('id');
+                $items = Item::whereIn('id', $itemIds)->get(['id', 'selling_price', 'cost_price', 'quantity'])->keyBy('id');
 
                 // Create order first (total will be calculated later)
                 $order = Order::create([
@@ -103,6 +103,13 @@ class OrderController extends Controller
                     $sellingPrice = $items[$item['id']]->selling_price;
                     $quantity = $item['quantity'];
                     $total = $sellingPrice * $quantity;
+
+                    // Update item stock
+                    if ($items[$item['id']]->quantity < $quantity) {
+                        throw new \Exception;
+                    }
+
+                    $items[$item['id']]->decrement('quantity', $quantity);
 
                     $orderTotal += $total;
 
@@ -133,12 +140,11 @@ class OrderController extends Controller
             ]);
 
         } catch (ValidationException $e) {
-            return back()->withErrors(['error' => 'Validation error occurred while creating order.']);
+            return back()->with('error', 'Validation error occurred while creating order.');
         } catch (QueryException $e) {
-            return back()->withErrors(['error' => 'Database error occurred while creating order.']);
+            return back()->with('error', 'Database error occurred while creating order.');
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'An unexpected error occurred while creating order.']);
-
+            return back()->with('error', 'An unexpected error occurred while creating order.');
         }
     }
 
@@ -228,7 +234,6 @@ class OrderController extends Controller
         });
         
         return redirect()->route('orders.index')->with('success', 'Order updated successfully');
-
         } catch (ValidationException $e) {
             return redirect()->back()->with('error', 'Validation error occurred while updating order.')->withInput();
         } catch (QueryException $e) {

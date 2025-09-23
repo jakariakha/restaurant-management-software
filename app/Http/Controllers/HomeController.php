@@ -30,6 +30,7 @@ class HomeController extends Controller
         
         // Fetch all items
         $items = Item::baseQuery($filterQuery, $searchQuery)
+            ->where('quantity', '>', 0)
             ->paginate(10);
 
         // Fetch all staff
