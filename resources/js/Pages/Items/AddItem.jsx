@@ -47,7 +47,7 @@ export default function AddItem({ menus, categories }) {
     return (
         <>
             <div className="min-h-screen p-5 flex items-center bg-gray">
-                <div className="p-8 w-full sm:w-xl md:w-2xl mx-auto border-1 border-gray-200 bg-white shadow-md rounded-lg">
+                <div className="p-8 w-full max-w-2xl mx-auto border-1 border-gray-200 bg-white shadow-md rounded-lg">
                     <div className="flex flex-col items-center">
                         <h1 className="text-2xl font-bold">Add New Item</h1>
                         <p className="font-light text-gray-400">Create a new menu item</p>

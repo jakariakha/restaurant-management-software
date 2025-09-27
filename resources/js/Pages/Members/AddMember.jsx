@@ -79,14 +79,14 @@ export default function AddMember() {
                     {/* Action Buttons */}
                     <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
                         <Link href="/members"
-                            className="px-8 py-3 text-gray-700 bg-gray-200 hover:bg-gray-300 rounded-md transition-colors duration-200 font-medium"
+                            className="flex justify-center items-center px-8 py-3 text-white bg-gray-400 rounded-md transition-colors duration-200 font-medium"
                         >
                             Cancel
                         </Link>
                         <button
                             type="submit"
                             disabled={processing || isDisabled}
-                            className=" px-8 py-3 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium disabled:opacity-50"
+                            className="px-8 py-3 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium disabled:opacity-50"
                         >
                             {processing ? (
                                 <span className="flex items-center gap-2">
