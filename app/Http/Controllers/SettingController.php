@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -59,8 +61,19 @@ class SettingController extends Controller
                 'password' => ['required', 'string', 'min:8', 'confirmed'],
             ]);
 
+            $user = $request->user();
+            
             // Update the user's password
-            $request->user()->update(['password' => Hash::make($data['password'])]);
+            $user->update([
+                'password' => Hash::make($data['password']),
+                'remember_token' => Str::random(60)
+            ]);
+            
+            // Logout other devices
+            Auth::logoutOtherDevices($data['password']);
+
+            // Re-login current user and issue a fresh "remember me" cookie
+            Auth::login($user, true);
 
             return redirect()->back()->with('success', 'Password updated successfully.');
         } catch (ValidationException $e) {

@@ -24,7 +24,11 @@ export default function Settings({ auth }) {
 
     const submitPassword = (e) => {
         e.preventDefault();
-        passwordForm.put('/settings/password');
+        passwordForm.put('/settings/password', {
+            onSuccess: () => {
+                passwordForm.reset();
+            }
+        });
     };
 
     const isDisabledPasswordSubmit = !passwordForm.data.password || !passwordForm.data.password_confirmation || (passwordForm.data.password !== passwordForm.data.password_confirmation);

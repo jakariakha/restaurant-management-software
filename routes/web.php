@@ -41,7 +41,7 @@ Route::middleware('guest')->group(function () {
 });
 
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::middleware('permission:create_order')->get('/home', [HomeController::class, 'index'])->name('home');
 
     // Serve item images
