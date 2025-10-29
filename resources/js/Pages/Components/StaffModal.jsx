@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 
-export const StaffModal = ({ isOpen, setIsOpen, onSelect, selectedStaffId, onConfirm, onCancel, title, staffs, order, isDisabled }) => {
+export const StaffModal = ({ isOpen, setIsOpen, onSelect, onConfirm, onCancel, title, staffs, isDisabled }) => {
     if (!isOpen) return null;
+
+    const [selectedStaffId, setSelectedStaffId] = useState();
 
     const handleChange = (e) => {
         const selectedValue = e.target.value;
@@ -12,7 +14,10 @@ export const StaffModal = ({ isOpen, setIsOpen, onSelect, selectedStaffId, onCon
         }
 
         const selectedStaff = staffs.find(staff => staff.id === parseInt(selectedValue));
-        if (selectedStaff) onSelect(selectedStaff);
+        if (selectedStaff) {
+            onSelect(selectedStaff);
+            setSelectedStaffId(selectedValue);
+        }
     }
     
     return (
@@ -27,10 +32,7 @@ export const StaffModal = ({ isOpen, setIsOpen, onSelect, selectedStaffId, onCon
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
-
-                {/* Icon */}
-
-
+                
                 {/* Title */}
                 <h2 className="text-xl font-bold text-gray-900 text-center mb-2">{title}</h2>
 
@@ -56,7 +58,7 @@ export const StaffModal = ({ isOpen, setIsOpen, onSelect, selectedStaffId, onCon
                 {/* Action buttons */}
                 <div className="flex gap-3 mt-5">
                     <button
-                        onClick={onCancel || (() => setIsOpen(false))}
+                        onClick={() => {setIsOpen(false), setSelectedStaffId(null)}}
                         className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors"
                     >
                         Cancel

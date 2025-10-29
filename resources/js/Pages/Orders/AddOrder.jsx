@@ -13,7 +13,6 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
         staff_id: ''
     });
 
-
     const [cart, setCart] = useState(() => {
         const storedCart = localStorage.getItem('cart');
         return storedCart ? JSON.parse(storedCart) : [];
@@ -41,10 +40,6 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
 
             setCart([...cart, newItem]);
         }
-        // // Auto-open cart on mobile when item is added
-        // if (window.innerWidth < 1024) {
-        //     setIsMobileCartOpen(true);
-        // }
     };
 
     const removeFromCart = (id) => {
@@ -110,9 +105,7 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
 
     const handleStaffSelect = (staff) => {
         const staffId = staff.id;
-
         setData('staff_id', staffId);
-
     }
 
     const handleStaffConfirm = () => {
@@ -145,6 +138,7 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
                 display: none;  /* Safari and Chrome */
             }
         `;
+
         document.head.appendChild(style);
 
         return () => {
@@ -165,7 +159,7 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
 
         const timeout = setTimeout(() => {
             if (searchQuery && searchQuery.trim() !== '') {
-                router.get('/orders/create', { search: searchQuery}, {
+                router.get('/orders/create', { search: searchQuery }, {
                     preserveState: true,
                     replace: true,
                 });
@@ -174,15 +168,17 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
                     preserveState: true,
                     replace: true,
                 });
-            }  
+            }
         }, 500);
-        
+
         return () => clearTimeout(timeout);
 
     }, [searchQuery]);
 
     return (
         <>
+            <StaffModal isOpen={isStaffModalOpen} setIsOpen={setIsStaffModalOpen} onSelect={handleStaffSelect} onConfirm={handleStaffConfirm} onCancel={() => setIsStaffModalOpen(false)} title="Assign Staff" staffs={staffs} isDisabled={!data.staff_id} />
+
             <div className="mb-2 flex justify-center">
                 <input
                     type="search"
@@ -320,8 +316,6 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
                         </div>
                     </div>
                 )}
-
-
 
                 {/* Main Content */}
                 <div className="flex flex-col lg:flex-row gap-6 p-4 lg:p-6 max-w-screen-2xl mx-auto">
@@ -614,7 +608,6 @@ export default function AddOrder({ menus, newItems, items, staffs, order }) {
                         </div>
                     </div>
                 </div>
-                <StaffModal isOpen={isStaffModalOpen} setIsOpen={setIsStaffModalOpen} onSelect={handleStaffSelect} onConfirm={handleStaffConfirm} onCancel={() => setIsStaffModalOpen(false)} title="Assign Staff" staffs={staffs} isDisabled={!data.staff_id} />
             </div>
         </>
     );
