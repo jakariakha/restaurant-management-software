@@ -285,7 +285,6 @@ export default function SalesReport({ salesData }) {
           <Pagination values={salesData.itemsSold} />
         </div>
       </div>
-
     </>
   );
 }

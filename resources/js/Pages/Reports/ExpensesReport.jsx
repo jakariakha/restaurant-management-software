@@ -71,9 +71,11 @@ export default function ExpensesReport({ expensesData }) {
   };
 
   return (
-    <>      {/* Date Filter + Actions */}
+    <>
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-center gap-6">
-        <div className="flex flex-wrap gap-2 items-center">
+        {/* Date Filter Section */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          {/* Start Date */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-1">
             <label className="text-sm text-gray-600 font-medium">Start</label>
             <input
@@ -83,6 +85,8 @@ export default function ExpensesReport({ expensesData }) {
               className="px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition duration-150"
             />
           </div>
+
+          {/* End Date */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-1">
             <label className="text-sm text-gray-600 font-medium">End</label>
             <input
@@ -92,21 +96,24 @@ export default function ExpensesReport({ expensesData }) {
               className="px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition duration-150"
             />
           </div>
+
+          {/* Apply Button */}
           <button
             onClick={applyDateRange}
             disabled={isApplying || isDisabled}
-            className="px-4 py-2 bg-indigo-400 text-white font-medium rounded-lg hover:bg-indigo-500 disabled:bg-indigo-300 transition duration-150"
+            className="mt-2 sm:mt-0 px-4 py-2 bg-indigo-400 text-white font-medium rounded-lg hover:bg-indigo-400 disabled:bg-indigo-300 transition duration-150"
           >
             {isApplying ? "Applying..." : "Apply"}
           </button>
+          {/* Download PDF Button */}
+          <button
+            onClick={downloadPDF}
+            disabled={expensesData.expenses.data.length === 0}
+            className="mt-2 sm:mt-0 px-4 py-2 bg-indigo-400 text-white font-medium rounded-lg hover:bg-indigo-400 disabled:bg-indigo-300 transition duration-150"
+          >
+            Download PDF
+          </button>
         </div>
-        <button
-          onClick={downloadPDF}
-          disabled={expensesData.expenses.data.length === 0}
-          className="px-4 py-2 bg-indigo-400 text-white font-medium rounded-lg hover:bg-indigo-500 disabled:bg-indigo-300 transition duration-150"
-        >
-          Download PDF
-        </button>
       </div>
 
       {/* Stats Cards */}

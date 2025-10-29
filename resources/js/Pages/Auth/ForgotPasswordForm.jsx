@@ -16,7 +16,9 @@ export default function ForgotPasswordForm() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        
         post('/forgot-password', {
+            preserveState: false,
             onSuccess: () => {
                 reset();
             },
