@@ -3,7 +3,6 @@ import { usePage, router } from "@inertiajs/react";
 import toast from "react-hot-toast";
 import { FaRegUserCircle } from "react-icons/fa";
 
-
 import { SidebarMenu } from "../Components/SidebarMenu";
 
 export default function MainLayout({ children, title }) {

@@ -4,12 +4,10 @@ import { usePage } from "@inertiajs/react";
 import { FiEdit, FiTrash2, FiInfo } from "react-icons/fi";
 import { IoReceiptOutline } from "react-icons/io5";
 import { LuSlidersHorizontal } from "react-icons/lu";
-import { useReactToPrint } from "react-to-print";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 
 import MainLayout from "../Layouts/MainLayout";
-import { OrderReceipt } from "./OrderReceipt";
 import { ConfirmationModal } from "../Components/ConfirmationModal";
 import { Pagination } from "../Components/Pagination";
 import { ClearButton } from "../Components/ClearButton";
@@ -34,18 +32,6 @@ export default function Orders({ orders }) {
                 }
             });
         }
-    };
-
-    const receiptRef = useRef();
-    const handlePrint = useReactToPrint({
-        contentRef: receiptRef,
-        copyStyles: true,
-    });
-
-    const handleOrderChange = () => {
-        setTimeout(() => {
-            handlePrint();
-        }, 500);
     };
 
     const handleCancelDelete = () => {
@@ -92,7 +78,7 @@ export default function Orders({ orders }) {
     // Download PDF
     const downloadPDF = () => {
         if (auth.user.role !== 'super_admin') return;
-        
+
         const doc = new jsPDF();
 
         // Title & Date Range
@@ -156,11 +142,6 @@ export default function Orders({ orders }) {
 
     return (
         <>
-            {/* Hidden receipt (only shown for print) */}
-            <div className="hidden">
-                <OrderReceipt ref={receiptRef} order={selectedOrder} />
-            </div>
-
             <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     {/* Header Section */}
@@ -234,14 +215,14 @@ export default function Orders({ orders }) {
                         </div>
                     </div>
 
-                   {auth.user.role === 'super_admin' && <div className="flex justify-end mb-4">
-                         <button
-                        onClick={downloadPDF}
-                        disabled={orders.data.length === 0}
-                        className="mt-2 sm:mt-0 px-4 py-2 bg-indigo-400 text-white font-medium rounded-lg hover:bg-indigo-400 disabled:bg-indigo-300 transition duration-150"
-                    >
-                        Download PDF
-                    </button>
+                    {auth.user.role === 'super_admin' && <div className="flex justify-end mb-4">
+                        <button
+                            onClick={downloadPDF}
+                            disabled={orders.data.length === 0}
+                            className="mt-2 sm:mt-0 px-4 py-2 bg-indigo-400 text-white font-medium rounded-lg hover:bg-indigo-400 disabled:bg-indigo-300 transition duration-150"
+                        >
+                            Download PDF
+                        </button>
                     </div>}
 
                     {/* Mobile View */}
@@ -269,19 +250,13 @@ export default function Orders({ orders }) {
 
                                 {/* Action Buttons */}
                                 <div className="flex flex-wrap gap-2 mt-2">
-                                    <button onClick={() => {
-                                        setSelectedOrder({
-                                            id: order.id,
-                                            created_at: order.created_at,
-                                            order_items: order.order_items,
-                                            total: order.total,
-                                            payment_method: order.payment_method,
-                                            customer_mobile: order.customer_mobile,
-                                        }); handleOrderChange();
-                                    }} className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md">
+                                    <Link
+                                        href={`/orders/${order.id}/receipt`}
+                                        className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md"
+                                    >
                                         <IoReceiptOutline className="w-4 h-4" />
                                         Receipt
-                                    </button>
+                                    </Link>
 
                                     <Link
                                         href={`/orders/${order.id}`}
@@ -365,9 +340,13 @@ export default function Orders({ orders }) {
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                                 <div className="flex justify-end gap-4">
-                                                    <button onClick={() => { setSelectedOrder(order); handleOrderChange(); }} className="text-[#6B7DFF] hover:text-[#8297ff] transition-colors">
-                                                        <IoReceiptOutline className="w-5 h-5" />
-                                                    </button>
+                                                    <Link
+                                                        href={`/orders/${order.id}/receipt`}
+                                                        className="flex items-center gap-1 text-xs font-medium bg-blue-100 text-blue-700 px-2 py-1 rounded-md"
+                                                    >
+                                                        <IoReceiptOutline className="w-4 h-4" />
+                                                        Receipt
+                                                    </Link>
                                                     <Link
                                                         href={`/orders/${order.id}/edit`}
                                                         className="text-[#6B7DFF] hover:text-[#8297ff] transition-colors"

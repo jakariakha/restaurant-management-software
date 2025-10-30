@@ -43,7 +43,8 @@ export default function EditItem({ item, menus, categories }) {
         post('/items/' + item.id);
     }
 
-    const isDisabled = !data.name || !data.menu_id || !data.category_id || !data.cost_price || !data.selling_price || !data.quantity;
+    console.log(data.quantity === 0 ? true : false);
+    const isDisabled = !data.name || !data.menu_id || !data.category_id || !data.cost_price || !data.selling_price || data.quantity === '' || data.quantity < 0;
 
     return (
         <>
@@ -107,7 +108,7 @@ export default function EditItem({ item, menus, categories }) {
                             ))}
                         </div>
                         <div className="flex justify-center space-x-5">
-                            <Link href="/items" className="w-full flex justify-center items-center mt-4 p-3 w-64 text-white rounded-md bg-gray-400">Cancel</Link>
+                            <Link href="/items" className="w-full flex justify-center items-center mt-4 p-3 text-white rounded-md bg-gray-400">Cancel</Link>
                             <UpdateButton processing={processing} isDisabled={isDisabled} />
                         </div>
                     </form>

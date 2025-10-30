@@ -32,6 +32,7 @@ class InstallController extends Controller
             if (File::exists(storage_path('app/installed.lock'))) {
                 return redirect('/login')->with('error', 'Application already installed.');
             }
+            
             $request->validate([
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|max:255',
@@ -92,6 +93,9 @@ class InstallController extends Controller
             Artisan::call('route:clear');
             Artisan::call('view:clear');
             Artisan::call('optimize:clear');
+
+            // Generate key
+            Artisan::call('key:generate', ['--force' => true]);
 
             return redirect('/login');
         } catch (ValidationException $e) {

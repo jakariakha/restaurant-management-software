@@ -24,6 +24,7 @@ class HomeController extends Controller
 
         // Fetch the latest 5 items based on the query
         $newItems = Item::baseQuery($filterQuery, $searchQuery)
+            ->where('quantity', '>', 0)
             ->latest()
             ->take(4)
             ->get();

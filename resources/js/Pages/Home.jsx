@@ -1,14 +1,11 @@
 import { Link, router, useForm, usePage } from "@inertiajs/react";
-import { forwardRef, useRef } from "react";
 import { useState, useEffect } from "react";
 import { BsCart2 } from "react-icons/bs";
 import toast from "react-hot-toast";
-import { useReactToPrint } from "react-to-print";
 
 import MainLayout from "./Layouts/MainLayout";
 import { StaffModal } from "./Components/StaffModal";
 import { OrderSuccessModal } from "./Components/OrderSuccessModal";
-import { OrderReceipt } from "./Orders/OrderReceipt";
 import { ClearButton } from "./Components/ClearButton";
 import { Pagination } from "./Components/Pagination";
 
@@ -29,8 +26,6 @@ export default function Home({ menus, newItems, items, meta, staffs }) {
     const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
     const [menuScrollRef, setMenuScrollRef] = useState(null);
     const [newItemsScrollRef, setNewItemsScrollRef] = useState(null);
-
-    const [order, setOrder] = useState(null);
 
     const addToCart = (item) => {
         const existingItem = cart.find(cartItem => cartItem.id === item.id);
@@ -121,30 +116,20 @@ export default function Home({ menus, newItems, items, meta, staffs }) {
         setData('staff_id', staff.id);
     }
 
-    // Print receipt
-    const receiptRef = useRef();
-    const handlePrint = useReactToPrint({
-        contentRef: receiptRef,
-        copyStyles: true,
-    });
+    const [order, setOrder] = useState(null);
 
     const handleStaffConfirm = () => {
         setIsStaffModalOpen(false);
         post('/orders', {
+            preserveState: false,
             onSuccess: (page) => {
                 if (page.props.flash?.error) {
                     return;
                 }
                 const orderId = page.props.order_id;
-                const currentCart = [...cart];
-                const customerMobile = data.customer_mobile;
-                const paymentMethod = data.payment_method;
+
                 setOrder({
                     id: orderId,
-                    customer_mobile: customerMobile,
-                    order_items: currentCart,
-                    total: getTotalPrice(currentCart),
-                    payment_method: paymentMethod,
                 });
 
                 setCart([]);
@@ -154,8 +139,8 @@ export default function Home({ menus, newItems, items, meta, staffs }) {
                 setIsMobileCartOpen(false);
                 setIsOrderSuccessModalOpen(true);
             },
+            
             onError: (error) => {
-                console.log(error)
                 toast.error(error.error)
             }
         });
@@ -226,13 +211,9 @@ export default function Home({ menus, newItems, items, meta, staffs }) {
 
     return (
         <>
-            <StaffModal isOpen={isStaffModalOpen} setIsOpen={setIsStaffModalOpen} selectedStaffId={data.staff_id} onSelect={handleStaffSelect} onConfirm={handleStaffConfirm} onCancel={() => setIsStaffModalOpen(false)} title="Assign Staff" staffs={staffs} order={data} isDisabled={!data.staff_id} />
+            <StaffModal isOpen={isStaffModalOpen} setIsOpen={setIsStaffModalOpen} onSelect={handleStaffSelect} onConfirm={handleStaffConfirm} onCancel={() => setIsStaffModalOpen(false)} title="Assign Staff" staffs={staffs} order={data} isDisabled={!data.staff_id} />
 
-            <OrderSuccessModal isOpen={isOrderSuccessModalOpen} setIsOpen={setIsOrderSuccessModalOpen} onClose={() => setIsOrderSuccessModalOpen(false)} onPrint={handlePrint} />
-
-            <div className="hidden">
-                <OrderReceipt ref={receiptRef} order={order} />
-            </div>
+            <OrderSuccessModal isOpen={isOrderSuccessModalOpen} setIsOpen={setIsOrderSuccessModalOpen} orderId={order?.id} onClose={() => setIsOrderSuccessModalOpen(false)} />
 
             <div className="mb-2 flex justify-center">
                 <input

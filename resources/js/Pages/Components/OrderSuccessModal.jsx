@@ -1,7 +1,8 @@
+import { Link } from "@inertiajs/react";
 import React from "react";
 import { LuCircleCheck } from "react-icons/lu";
 
-export const OrderSuccessModal = ({ isOpen, setIsOpen, onPrint, onClose, title = "Order Successful!", message = "Your order has been placed successfully." }) => {
+export const OrderSuccessModal = ({ isOpen, setIsOpen, orderId, onPrint, onClose, title = "Order Successful!", message = "Your order has been placed successfully." }) => {
   if (!isOpen) return null;
 
   return (
@@ -34,19 +35,20 @@ export const OrderSuccessModal = ({ isOpen, setIsOpen, onPrint, onClose, title =
         <div className="flex gap-3">
           <button
             onClick={onClose || (() => setIsOpen(false))}
-            className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors"
+            className="flex-1 flex items-center justify-center px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors"
           >
             Close
           </button>
-          <button
+          <Link
+            href={`/orders/${orderId}/receipt`}
             onClick={() => {
               onPrint();
               setIsOpen(false);
             }}
-            className="flex-1 px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors"
+            className="flex-1 flex items-center justify-center px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors"
           >
             Print Receipt
-          </button>
+          </Link>
         </div>
       </div>
     </div>

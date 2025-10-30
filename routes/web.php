@@ -135,6 +135,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::middleware('permission:view_order')->prefix('orders')->group(function () {
         Route::get('/', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/{id}', [OrderController::class, 'show'])->name('orders.show');
+        Route::get('/{id}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
     });
   
     Route::middleware('permission:create_order')->group(function () {

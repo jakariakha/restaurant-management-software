@@ -138,7 +138,6 @@ class OrderController extends Controller
                 'success' => 'Order created successfully',
                 'order_id' => $order->id,
             ]);
-
         } catch (ValidationException $e) {
             return back()->with('error', 'Validation error occurred while creating order.');
         } catch (QueryException $e) {
@@ -158,6 +157,16 @@ class OrderController extends Controller
         ]);
     }
 
+    // Show order receipt
+    public function receipt($id)
+    {
+        $order = Order::with(['orderItems.item:id,name', 'orderItems:id,order_id,item_id,quantity,selling_price,total', 'createdBy:id,name', 'staff:id,name'])->findOrFail($id);
+
+        return inertia('Orders/OrderReceipt', [
+            'order' => $order
+        ]);
+    }
+
     // Edit an existing order
     public function edit($id)
     {
@@ -168,8 +177,7 @@ class OrderController extends Controller
                     'orderItems.item:id,name,cost_price,selling_price'
                 ])
                 ->findOrFail($id);
-
-
+                
         return inertia('Orders/EditOrder', [
             'order' => $order,
         ]);
@@ -191,48 +199,47 @@ class OrderController extends Controller
                 'order_items.*.quantity'=> 'required|integer|min:1',
             ]);
 
-        DB::transaction(function () use ($validatedData, $order) {
-            // Preload all item prices
-            $itemIds = collect($validatedData['order_items'])->pluck('item_id');
-            $items = Item::whereIn('id', $itemIds)->pluck('selling_price', 'id');
+            DB::transaction(function () use ($validatedData, $order) {
+                // Preload all item prices
+                $itemIds = collect($validatedData['order_items'])->pluck('item_id');
+                $items = Item::whereIn('id', $itemIds)->pluck('selling_price', 'id');
 
-            // Update order info
-            $order->update([
-                'customer_mobile' => $validatedData['customer_mobile'] ?? null,
-                'payment_method'  => $validatedData['payment_method'],
-            ]);
+                // Update order info
+                $order->update([
+                    'customer_mobile' => $validatedData['customer_mobile'] ?? null,
+                    'payment_method'  => $validatedData['payment_method'],
+                ]);
 
-            $orderTotal = 0;
+                $orderTotal = 0;
 
-            foreach ($validatedData['order_items'] as $item) {
-                $price = $items[$item['item_id']];
-                $quantity = $item['quantity'];
-                $total = $price * $quantity;
+                foreach ($validatedData['order_items'] as $item) {
+                    $price = $items[$item['item_id']];
+                    $quantity = $item['quantity'];
+                    $total = $price * $quantity;
 
-                $orderTotal += $total;
+                    $orderTotal += $total;
 
-                if (isset($item['id'])) {
-                    // Update existing pivot row
-                    $orderItem = $order->orderItems()->find($item['id']);
-                    if ($orderItem) {
-                        $orderItem->update([
+                    if (isset($item['id'])) {
+                        // Update existing pivot row
+                        $orderItem = $order->orderItems()->find($item['id']);
+                        if ($orderItem) {
+                            $orderItem->update([
+                                'quantity' => $quantity,
+                                'total'    => $total,
+                            ]);
+                        }
+                    } else {
+                        // Create new pivot row
+                        $order->orderItems()->create([
                             'quantity' => $quantity,
                             'total'    => $total,
                         ]);
                     }
-                } else {
-                    // Create new pivot row
-                    $order->orderItems()->create([
-                        'quantity' => $quantity,
-                        'total'    => $total,
-                    ]);
                 }
-            }
 
-            // Update order total
-            $order->update(['total' => $orderTotal]);
-        });
-        
+                // Update order total
+                $order->update(['total' => $orderTotal]);
+            });
         return redirect()->route('orders.index')->with('success', 'Order updated successfully');
         } catch (ValidationException $e) {
             return redirect()->back()->with('error', 'Validation error occurred while updating order.')->withInput();
@@ -254,6 +261,5 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'An unexpected error occurred while deleting the order.');
         }
-    
     }
 }
