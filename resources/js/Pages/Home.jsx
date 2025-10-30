@@ -121,7 +121,6 @@ export default function Home({ menus, newItems, items, meta, staffs }) {
     const handleStaffConfirm = () => {
         setIsStaffModalOpen(false);
         post('/orders', {
-            preserveState: false,
             onSuccess: (page) => {
                 if (page.props.flash?.error) {
                     return;
@@ -135,7 +134,7 @@ export default function Home({ menus, newItems, items, meta, staffs }) {
                 setCart([]);
                 setData([]);
                 localStorage.removeItem('cart');
-                reset();
+                reset('customer_mobile', 'member_id', 'payment_method', 'staff_id');
                 setIsMobileCartOpen(false);
                 setIsOrderSuccessModalOpen(true);
             },
