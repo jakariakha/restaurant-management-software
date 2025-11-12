@@ -25,7 +25,6 @@ class OrderController extends Controller
         $orderId = $request->query('order_number');
         $customerMobile = $request->query('customer_mobile');
 
-
         $role = auth()->user()->getRoleNames()->first();
 
         $orders = Order::with([

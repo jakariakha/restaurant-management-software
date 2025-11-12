@@ -70,7 +70,7 @@ export default function Stocks({ stocks }) {
                         </div>
                         <p className="text-gray-600 text-sm mb-1">Price: <span className="font-semibold text-gray-900">৳{stock.price}</span></p>
                         <p className="text-gray-600 text-sm mb-1">Quantity: <span className="font-semibold text-gray-900">{stock.quantity}</span></p>
-                        <p className="text-gray-600 text-sm mb-1">Date: <span className="font-semibold text-gray-900">{new Date(stock.created_at).toLocaleDateString()} • {new Date(stock.created_at).toLocaleTimeString()}</span></p>
+                        <p className="text-gray-600 text-sm mb-1">Date: <span className="font-semibold text-gray-900">{new Date(stock.created_at).toLocaleDateString('en-GB')} • {new Date(stock.created_at).toLocaleTimeString()}</span></p>
                         {/* Action Buttons */}
                         <div className="flex gap-2 mt-2">
                             <Link
@@ -114,7 +114,7 @@ export default function Stocks({ stocks }) {
                                 <td className="px-4 py-3 text-gray-800 font-medium">{stock.name}</td>
                                 <td className="px-4 py-3 text-gray-600">৳{stock.price}</td>
                                 <td className="px-4 py-3 text-gray-600">{stock.quantity}</td>
-                                <td className="px-4 py-3 text-gray-600">{new Date(stock.created_at).toLocaleDateString()} • {new Date(stock.created_at).toLocaleTimeString()}</td>
+                                <td className="px-4 py-3 text-gray-600">{new Date(stock.created_at).toLocaleDateString('en-GB')} • {new Date(stock.created_at).toLocaleTimeString()}</td>
                                 <td className="px-4 py-3 flex">
                                     <Link
                                         href={`/stocks/${stock.id}/edit`}

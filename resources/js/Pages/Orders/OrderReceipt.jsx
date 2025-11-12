@@ -50,18 +50,22 @@ export default function OrderReceipt({ order }) {
               <strong>Order Number:</strong> {order?.id}
             </div>
             <div style={{ fontSize: '8pt', marginBottom: '2px' }}>
-              <strong>Date:</strong> {order?.created_at ? new Date(order?.created_at).toLocaleDateString() : new Date().toLocaleDateString()}
+              <strong>Date:</strong> {order?.created_at ? new Date(order?.created_at).toLocaleDateString('en-GB') : 'N/A'}
             </div>
             {order?.customer_mobile && (
               <div style={{ fontSize: '8pt', marginBottom: '2px' }}>
                 <strong>Customer Mobile:</strong> {order.customer_mobile}
               </div>
             )}
+            
+            {/* If want to show member id, uncomment below */}
+
             {/* {order?.member_id && (
-          <div style={{ fontSize: '8pt', marginBottom: '2px' }}>
-            <strong>Member ID:</strong> {order?.member_id}
-          </div>
-        )} */}
+              <div style={{ fontSize: '8pt', marginBottom: '2px' }}>
+                <strong>Member ID:</strong> {order?.member_id}
+              </div>
+            )} */}
+
             <div style={{ fontSize: '8pt', marginBottom: '2px' }}>
               <strong>Payment Method:</strong> {order?.payment_method?.toUpperCase() || 'N/A'}
             </div>

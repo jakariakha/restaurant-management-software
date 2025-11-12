@@ -67,7 +67,7 @@ export default function ExpensesReport({ expensesData }) {
       alternateRowStyles: { fillColor: [240, 240, 240] },
     });
 
-    doc.save(`Expenses_Report_${startDate || "start"}_${endDate || "end"}.pdf`);
+    doc.save(`Expenses_Report_${new Date(startDate).toLocaleDateString('en-GB') || "start"}_${new Date(endDate).toLocaleDateString('en-GB') || "end"}.pdf`);
   };
 
   return (

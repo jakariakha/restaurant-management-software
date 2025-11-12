@@ -70,6 +70,10 @@ export default function Orders({ orders }) {
     // Clear search
     const handleSearchClear = () => {
         setSearchTerm("");
+    }
+
+    // Clear filter
+    const handleFilterClear = () => {
         router.get('/orders', {}, { preserveState: true, replace: true });
     }
 
@@ -85,7 +89,7 @@ export default function Orders({ orders }) {
         doc.setFontSize(16);
         doc.text("Orders Report", 14, 20);
         doc.setFontSize(12);
-        doc.text(`Generated on: ${new Date().toLocaleDateString()} • ${new Date().toLocaleTimeString()}`, 14, 28);
+        doc.text(`Generated on: ${new Date().toLocaleDateString('en-GB')} • ${new Date().toLocaleTimeString()}`, 14, 28);
         doc.text(`Total Orders: ${orders.data.length}`, 14, 34);
 
         // Y position tracker
@@ -118,7 +122,7 @@ export default function Orders({ orders }) {
             doc.setFontSize(10);
             doc.text(`Order #${order.id}`, pageMargin, currentY);
             doc.text(`Created by: ${order.created_by?.name || 'N/A'}`, pageMargin, currentY + 6);
-            doc.text(`Date: ${new Date(order.created_at).toLocaleDateString()} • ${new Date(order.created_at).toLocaleTimeString()}`, pageMargin, currentY + 12);
+            doc.text(`Date: ${new Date(order.created_at).toLocaleDateString('en-GB')} • ${new Date(order.created_at).toLocaleTimeString()}`, pageMargin, currentY + 12);
             doc.text(`Customer Mobile: ${order.customer_mobile_number || 'N/A'}`, pageMargin, currentY + 18);
             doc.text(`Total: ${order.total} Taka`, pageMargin, currentY + 24);
             doc.text(`Payment Method: ${order.payment_method}`, pageMargin, currentY + 30);
@@ -145,71 +149,114 @@ export default function Orders({ orders }) {
             <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     {/* Header Section */}
-                    <div className="mb-8">
-                        <div className="flex flex-col md:flex-row lg:items-center lg:justify-between gap-4">
-                            <div>
-                                <h1 className="text-3xl font-bold text-gray-900">Orders Management</h1>
-                                <p className="text-gray-600 mt-1">Manage your orders efficiently</p>
+                    <div className="w-full px-4 sm:px-6 lg:px-8 py-4">
+                        <div className="flex flex-col gap-4">
+                            {/* Header Section */}
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                <div>
+                                    <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Orders Management</h1>
+                                    <p className="text-gray-600 mt-1 text-xs sm:text-sm lg:text-base">Manage your orders efficiently</p>
+                                </div>
+
+                                {/* Filter and Add Order Buttons - Desktop */}
+                                <div className="hidden sm:flex items-center gap-3">
+                                    <div className="relative">
+                                        <button
+                                            onClick={() => { setShowFilters(!showFilters) }}
+                                            className="p-2.5 lg:p-3 bg-white border border-gray-300 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200"
+                                        >
+                                            <LuSlidersHorizontal className="w-4 h-4 lg:w-5 lg:h-5 text-gray-600" />
+                                        </button>
+                                    </div>
+
+                                    <Link
+                                        href="/home"
+                                        className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-4 lg:px-6 py-2 lg:py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium text-sm lg:text-base whitespace-nowrap"
+                                    >
+                                        <svg className="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                        </svg>
+                                        <span>Add Order</span>
+                                    </Link>
+                                </div>
+
+                                            {showFilters && (
+                                            <div className="fixed inset-0 backdrop-blur-sm bg-black/50 flex items-center justify-center z-50">
+                                                <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md mx-4 relative">
+                                                    <button
+                                                        onClick={() => { setShowFilters(!showFilters) }}
+                                                        className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+                                                    >
+                                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                                        </svg>
+                                                    </button>
+
+                                                    {filterOptions.map((item, idx) => (
+                                                        <label
+                                                            key={idx}
+                                                            className="flex items-center gap-3 p-2 cursor-pointer rounded-md hover:bg-gray-100"
+                                                        >
+                                                            <input
+                                                                type="checkbox"
+                                                                name="filter"
+                                                                value={idx}
+                                                                checked={selectedFilter === item}
+                                                                onChange={() => { setSelectedFilter(prev => prev === item ? null : item); setShowFilters(!showFilters); handleFilterClear(); }}
+                                                                className="w-4 h-4 text-green-600 border-gray-300 focus:ring-2 focus:ring-green-500"
+                                                            />
+                                                            <span className="text-gray-700">{item}</span>
+                                                        </label>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
                             </div>
 
-                            <div className="flex items-center mt-4 sm:mt-0">
+                            {/* Search Section */}
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                                 <input
                                     type={filterType[selectedFilter] || 'number'}
                                     value={searchTerm || ''}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    placeholder="Search orders..."
-                                    className="w-full max-w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="Search orders by selected filter..."
+                                    className="flex-1 px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
 
-                                <button
-                                    type="button"
-                                    disabled={isDisabled || !searchTerm.trim() || !selectedFilter}
-                                    className="ml-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium disabled:cursor-not-allowed disabled:opacity-50"
-                                    onClick={() => handleSearch(searchTerm)}
-                                >
-                                    Search
-                                </button>
-
-                                {searchTerm.trim() && <ClearButton handleClear={handleSearchClear} />}
-                            </div>
-
-                            <div className="flex items-center gap-3">
-                                <div className="relative">
+                                <div className="flex items-center gap-2">
                                     <button
-                                        onClick={() => { setShowFilters(!showFilters); }}
-                                        className="p-3 bg-white border border-gray-300 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200"
+                                        type="button"
+                                        disabled={isDisabled || !searchTerm.trim() || !selectedFilter}
+                                        className="flex-1 sm:flex-none bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-6 sm:px-8 py-2 sm:py-2.5 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium text-sm sm:text-base disabled:cursor-not-allowed disabled:opacity-50"
+                                        onClick={() => handleSearch(searchTerm)}
                                     >
-                                        <LuSlidersHorizontal className="w-5 h-5 text-gray-600" />
+                                        Search
                                     </button>
 
-                                    {showFilters && (
-                                        <div className="absolute sm:top-12 sm:right-0 sm:mr-2 w-48 bg-white border border-gray-300 rounded-xl shadow-lg p-4 z-10">
-                                            {filterOptions.map((option) => (
-                                                <button
-                                                    key={option}
-                                                    className={`w-full text-left px-3 py-2 rounded ${selectedFilter === option ? 'bg-gray-100' : ''} hover:bg-gray-100 transition`}
-                                                    onClick={() => {
-                                                        setShowFilters(!showFilters);
-                                                        setSelectedFilter(option);
-                                                    }}
-                                                >
-                                                    {option}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
+                                    {searchTerm.trim() && <ClearButton handleClear={handleSearchClear} />}
+                                </div>
+                            </div>
 
+                            {/* Mobile Only - Filter and Add Order Buttons */}
+                            <div className="flex sm:hidden items-center gap-2">
+                                <div className="relative flex-1">
+                                    <button
+                                        onClick={() => { setShowFilters(!showFilters) }}
+                                        className="w-full flex items-center justify-center gap-2 p-2.5 bg-white border border-gray-300 rounded-xl hover:shadow-lg transition-all duration-200"
+                                    >
+                                        <LuSlidersHorizontal className="w-4 h-4 text-gray-600" />
+                                        <span className="text-sm font-medium text-gray-700">Filters</span>
+                                    </button>
                                 </div>
 
-                                {/* Add Order Button */}
                                 <Link
                                     href="/home"
-                                    className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-4 sm:px-6 py-2 sm:py-3 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-medium text-sm sm:text-base whitespace-nowrap"
+                                    className="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#6B7DFF] to-[#8297ff] text-white px-4 py-2.5 rounded-xl hover:shadow-lg transition-all duration-200 font-medium text-sm"
                                 >
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                                     </svg>
-                                    <span className="xs:inline">Add Order</span>
+                                    <span>Add Order</span>
                                 </Link>
                             </div>
                         </div>
@@ -238,7 +285,7 @@ export default function Orders({ orders }) {
                                     <span className="text-sm text-gray-700">{order.created_by?.name || 'N/A'}</span>
                                 </div>
                                 <p className="text-xs text-gray-500 mb-2">
-                                    {new Date(order.created_at).toLocaleDateString()} • {new Date(order.created_at).toLocaleTimeString()}
+                                    {new Date(order.created_at).toLocaleDateString('en-GB')} • {new Date(order.created_at).toLocaleTimeString()}
                                 </p>
 
                                 {/* Order Details */}

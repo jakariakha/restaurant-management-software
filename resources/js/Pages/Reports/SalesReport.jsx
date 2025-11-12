@@ -95,7 +95,7 @@ export default function SalesReport({ salesData }) {
     doc.setFontSize(16);
     doc.text("Sales Report", 14, 20);
     doc.setFontSize(12);
-    doc.text(`Date Range: ${startDate || "N/A"} - ${endDate || "N/A"}`, 14, 28);
+    doc.text(`Date Range: ${new Date(startDate).toLocaleDateString('en-GB') || "N/A"} - ${new Date(endDate).toLocaleDateString('en-GB') || "N/A"}`, 14, 28);
 
     // Summary BEFORE table
     doc.text(`Total Sales: ${salesData.totalSales}`, 14, 38);

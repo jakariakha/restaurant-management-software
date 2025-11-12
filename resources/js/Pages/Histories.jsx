@@ -87,7 +87,7 @@ export default function Histories({ histories }) {
 
                             {/* Date & Time */}
                             <p className="text-xs text-gray-500 mb-2">
-                                {new Date(history.created_at).toLocaleDateString()} • {new Date(history.created_at).toLocaleTimeString()}
+                                {new Date(history.created_at).toLocaleDateString('en-GB')} • {new Date(history.created_at).toLocaleTimeString()}
                             </p>
 
                             {/* User Badge */}
@@ -144,7 +144,7 @@ export default function Histories({ histories }) {
                                             {history.model_id}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
-                                            <div className="text-sm text-gray-900">{new Date(history.created_at).toLocaleDateString()} {new Date(history.created_at).toLocaleTimeString()}</div>
+                                            <div className="text-sm text-gray-900">{new Date(history.created_at).toLocaleDateString('en-GB')} {new Date(history.created_at).toLocaleTimeString()}</div>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             <div className="flex justify-end gap-2">

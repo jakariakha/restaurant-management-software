@@ -60,8 +60,6 @@ export default function Expenses({ expenses }) {
                     </div>
                 </div>
 
-
-
                 {/* Mobile View */}
                 <div className="sm:hidden space-y-4">
                     {expenses.data.map((expense) => (
@@ -74,7 +72,7 @@ export default function Expenses({ expenses }) {
                                 <h2 className="text-lg font-bold text-gray-900 truncate">Expense #{expense.id}</h2>
                             </div>
                             <p className="text-xs text-gray-500 mb-2">
-                                {new Date(expense.date).toLocaleDateString()}
+                                {new Date(expense.date).toLocaleDateString('en-GB')}
                             </p>
 
                             {/* Expense Details */}
@@ -104,7 +102,6 @@ export default function Expenses({ expenses }) {
                     ))}
                 </div>
 
-
                 {/* Desktop View */}
                 <div className="hidden sm:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="overflow-x-auto">
@@ -131,7 +128,7 @@ export default function Expenses({ expenses }) {
                                             <div className="text-sm text-gray-900">৳{expense.amount}</div>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
-                                            {expense.date ? new Date(expense.date).toLocaleDateString() : 'N/A'}
+                                            {expense.date ? new Date(expense.date).toLocaleDateString('en-GB') : 'N/A'}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             <div className="flex justify-end gap-2">
