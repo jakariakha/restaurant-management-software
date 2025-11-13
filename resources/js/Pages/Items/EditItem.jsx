@@ -43,9 +43,8 @@ export default function EditItem({ item, menus, categories }) {
         post('/items/' + item.id);
     }
 
-    console.log(data.quantity === 0 ? true : false);
     const isDisabled = !data.name || !data.menu_id || !data.category_id || !data.cost_price || !data.selling_price || data.quantity === '' || data.quantity < 0;
-
+    
     return (
         <>
             <div className="min-h-screen p-5 flex items-center bg-gray">
