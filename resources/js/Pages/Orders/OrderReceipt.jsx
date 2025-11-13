@@ -11,7 +11,7 @@ export default function OrderReceipt({ order }) {
   if (!order || !order.id) return <div>No order data available</div>;
 
   const handlePrint = () => {
-    // Add small delay to ensure styles are applied before printing
+    // Small delay to ensure styles are applied before printing
     setTimeout(() => {
       window.print();
     }, 300);
@@ -20,8 +20,7 @@ export default function OrderReceipt({ order }) {
   return (
     <>
       <Head title={`Receipt #${order?.id}`} />
-
-      {/* 🔸 Print-specific styles (FIXED for 2-page issue) */}
+      
       <style>
         {`
         @media print {
@@ -76,7 +75,7 @@ export default function OrderReceipt({ order }) {
       </style>
 
       <div className="p-4 min-h-screen flex flex-col items-center bg-gray-100">
-        {/* 🧾 Receipt Container (58mm width) */}
+        {/* Receipt Container (58mm width) */}
         <div
           ref={receiptRef}
           className="receipt-container"

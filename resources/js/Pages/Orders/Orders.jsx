@@ -180,37 +180,37 @@ export default function Orders({ orders }) {
                                     </Link>
                                 </div>
 
-                                            {showFilters && (
-                                            <div className="fixed inset-0 backdrop-blur-sm bg-black/50 flex items-center justify-center z-50">
-                                                <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md mx-4 relative">
-                                                    <button
-                                                        onClick={() => { setShowFilters(!showFilters) }}
-                                                        className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
-                                                    >
-                                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                                        </svg>
-                                                    </button>
+                                {showFilters && (
+                                    <div className="fixed inset-0 backdrop-blur-sm bg-black/50 flex items-center justify-center z-50">
+                                        <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md mx-4 relative">
+                                            <button
+                                                onClick={() => { setShowFilters(!showFilters) }}
+                                                className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+                                            >
+                                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                            </button>
 
-                                                    {filterOptions.map((item, idx) => (
-                                                        <label
-                                                            key={idx}
-                                                            className="flex items-center gap-3 p-2 cursor-pointer rounded-md hover:bg-gray-100"
-                                                        >
-                                                            <input
-                                                                type="checkbox"
-                                                                name="filter"
-                                                                value={idx}
-                                                                checked={selectedFilter === item}
-                                                                onChange={() => { setSelectedFilter(prev => prev === item ? null : item); setShowFilters(!showFilters); handleFilterClear(); }}
-                                                                className="w-4 h-4 text-green-600 border-gray-300 focus:ring-2 focus:ring-green-500"
-                                                            />
-                                                            <span className="text-gray-700">{item}</span>
-                                                        </label>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        )}
+                                            {filterOptions.map((item, idx) => (
+                                                <label
+                                                    key={idx}
+                                                    className="flex items-center gap-3 p-2 cursor-pointer rounded-md hover:bg-gray-100"
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        name="filter"
+                                                        value={idx}
+                                                        checked={selectedFilter === item}
+                                                        onChange={() => { setSelectedFilter(prev => prev === item ? null : item); setShowFilters(!showFilters); handleFilterClear(); }}
+                                                        className="w-4 h-4 text-green-600 border-gray-300 focus:ring-2 focus:ring-green-500"
+                                                    />
+                                                    <span className="text-gray-700">{item}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Search Section */}
@@ -368,7 +368,7 @@ export default function Orders({ orders }) {
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <div className="text-sm text-gray-900">
-                                                    {new Date(order.created_at).toLocaleDateString()} • {new Date(order.created_at).toLocaleTimeString()}
+                                                    {new Date(order.created_at).toLocaleDateString('en-GB')} • {new Date(order.created_at).toLocaleTimeString()}
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
