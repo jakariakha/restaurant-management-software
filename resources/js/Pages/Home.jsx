@@ -121,10 +121,10 @@ export default function Home({ menus, newItems, items, meta, staffs }) {
     const handleStaffConfirm = () => {
         setIsStaffModalOpen(false);
         post('/orders', {
+            preserveState: true,
             onSuccess: (page) => {
-                if (page.props.flash?.error) {
-                    return;
-                }
+                if (page.props.flash?.error) return;
+
                 const orderId = page.props.order_id;
 
                 setOrder({
@@ -132,9 +132,13 @@ export default function Home({ menus, newItems, items, meta, staffs }) {
                 });
 
                 setCart([]);
-                setData([]);
                 localStorage.removeItem('cart');
-                reset('customer_mobile', 'member_id', 'payment_method', 'staff_id');
+                setData({
+                    customer_mobile: '',
+                    member_id: '',
+                    payment_method: '',
+                    staff_id: '',
+                });
                 setIsMobileCartOpen(false);
                 setIsOrderSuccessModalOpen(true);
             },
