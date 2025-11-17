@@ -138,7 +138,8 @@ class OrderController extends Controller
                 'order_id' => $order->id,
             ]);
         } catch (ValidationException $e) {
-            return back()->with('error', 'Validation error occurred while creating order.');
+            // Handle validation errors
+            return redirect()->back()->with('error', $e->validator->errors()->first());
         } catch (QueryException $e) {
             return back()->with('error', 'Database error occurred while creating order.');
         } catch (\Exception $e) {

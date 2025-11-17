@@ -17,6 +17,7 @@ class ItemController extends Controller
     public function index(Request $request)
     {
         $query = $request->query('menu');
+
         // Fetch all items with their related menu and category
         $items = Item::baseQuery($query)
             ->paginate(10);
@@ -86,7 +87,7 @@ class ItemController extends Controller
             // Create the item
             Item::create($itemData);
 
-            return redirect()->route('items.index')->with('success', 'Item added successfully.');
+            return redirect()->route('items.index')->with('success', 'Item created successfully.');
 
         } catch (ValidationException $e) {
             // Handle validation errors

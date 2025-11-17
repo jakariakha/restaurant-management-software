@@ -49,7 +49,7 @@ class UserController extends Controller
             $data = $request->validate([
                 'first_name' => ['required', 'string', 'max:255'],
                 'last_name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'email', 'unique:users,email'],
+                'email' => ['nullable', 'email', 'unique:users,email'],
                 'mobile_number' => ['required', 'string', 'unique:users,mobile_number'],
                 'address' => ['required', 'string'],
                 'password' => ['required', 'string', 'min:8', 'max:16'],
@@ -118,7 +118,7 @@ class UserController extends Controller
             $data = $request->validate([
                 'name' => ['required', 'string', 'max:255'],
                 'email' => [
-                    'required',
+                    'nullable',
                     'email',
                     Rule::unique('users', 'email')->ignore($id),
                 ],

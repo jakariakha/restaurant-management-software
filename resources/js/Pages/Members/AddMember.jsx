@@ -5,7 +5,7 @@ import MainLayout from "../Layouts/MainLayout";
 const formItems = [
     { id: 1, label: 'Member ID', name: 'member_id', type: 'text', placeholder: 'Enter member ID' },
     { id: 2, label: 'Name', name: 'name', type: 'text', placeholder: 'Enter name' },
-    { id: 3, label: 'Email Address', name: 'email', type: 'email', placeholder: 'Enter email address' },
+    { id: 3, label: 'Email Address (optional)', name: 'email', type: 'email', placeholder: 'Enter email address' },
     { id: 4, label: 'Mobile Number', name: 'mobile_number', type: 'tel', placeholder: 'Enter mobile number' },
 ];
 
@@ -26,7 +26,6 @@ export default function AddMember() {
 
     const isDisabled = !data.member_id
         || !data.name
-        || !data.email
         || !data.mobile_number
         || !data.address;
 

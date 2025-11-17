@@ -7,7 +7,7 @@ import MainLayout from "../Layouts/MainLayout";
 const formItems = [
     { id: 1, label: 'First Name', name: 'first_name', type: 'text', placeholder: 'Enter first name' },
     { id: 2, label: 'Last Name', name: 'last_name', type: 'text', placeholder: 'Enter last name' },
-    { id: 3, label: 'Email Address', name: 'email', type: 'email', placeholder: 'Enter email address' },
+    { id: 3, label: 'Email Address (optional)', name: 'email', type: 'email', placeholder: 'Enter email address' },
     { id: 4, label: 'Mobile Number', name: 'mobile_number', type: 'tel', placeholder: 'Enter mobile number' },
     { id: 5, label: 'Address', name: 'address', type: 'text', placeholder: 'Enter address' },
     { id: 6, label: 'Password', name: 'password', type: 'password', placeholder: 'Enter password' },
@@ -90,7 +90,6 @@ export default function AddUser() {
 
     const isDisabled = !data.first_name
         || !data.last_name
-        || !data.email
         || !data.password
         || !data.mobile_number
         || !data.address

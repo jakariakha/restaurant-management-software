@@ -83,9 +83,9 @@ export default function Users({ users }) {
 
                         {/* User Info */}
                         <div className="space-y-1 mb-3 text-sm text-gray-600">
-                            <p>Email: <span className="font-semibold text-gray-900">{user.email}</span></p>
-                            <p>Mobile: <span className="font-semibold text-gray-900">{user.mobile_number || 'N/A'}</span></p>
-                            <p>Address: <span className="font-semibold text-gray-900">{user.address || 'N/A'}</span></p>
+                            <p>Email: <span className="font-semibold text-gray-900">{user.email || 'N/A'}</span></p>
+                            <p>Mobile: <span className="font-semibold text-gray-900">{user.mobile_number}</span></p>
+                            <p>Address: <span className="font-semibold text-gray-900">{user.address}</span></p>
                         </div>
 
                         {/* Role Badge */}
@@ -148,9 +148,9 @@ export default function Users({ users }) {
                                 className="hover:bg-gray-50 transition-colors"
                             >   
                                 <td className="px-4 py-3 text-gray-800 font-medium">{user.name}</td>
-                                <td className="px-4 py-3 text-gray-600">{user.email}</td>
-                                <td className="px-4 py-3 text-gray-600">{user.mobile_number || 'N/A'}</td>
-                                <td className="px-4 py-3 text-gray-600">{user.address || 'N/A'}</td>
+                                <td className="px-4 py-3 text-gray-600">{user.email || 'N/A'}</td>
+                                <td className="px-4 py-3 text-gray-600">{user.mobile_number}</td>
+                                <td className="px-4 py-3 text-gray-600">{user.address}</td>
                                 <td className="px-4 py-3">
                                     <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
                                         {getUserRoles(user)}

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Stock;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
+use Illuminate\Validation\ValidationException;
 
 class StockController extends Controller
 {
@@ -36,7 +38,7 @@ class StockController extends Controller
             $request->validate([
                 'name' => 'required|string',
                 'price' => 'required|numeric|min:0',
-                'quantity' => 'required|string',
+                'quantity' => 'required|numeric|min:0',
                 'description' => 'nullable|string',
             ]);
 
@@ -68,7 +70,7 @@ class StockController extends Controller
          $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
-            'quantity' => 'required|string|max:255',
+            'quantity' => 'required|numeric|min:0',
             'description' => 'nullable|string',
         ]);
 
@@ -76,9 +78,14 @@ class StockController extends Controller
         $stock->update($request->all());
 
         return redirect()->route('stocks.index')->with('success', 'Stock updated successfully.');
-       } catch (\Exception $e) {
-           return redirect()->route('stocks.index')->with('error', 'Failed to update stock.');
-       }
+       } catch (ValidationException $e) {
+            // Handle validation errors
+            return redirect()->back()->with('error', $e->validator->errors()->first());
+        } catch (QueryException $e) {
+            return back()->with('error', 'Database error occurred while updating stock.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'An unexpected error occurred while updating stock.');
+        }
     }
     
     // Delete a stock

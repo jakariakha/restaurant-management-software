@@ -9,7 +9,7 @@ import { UpdateButton } from "../Components/UpdateButton";
 const formItems = [
     { id: 0, label: 'Member ID', name: 'member_id', type: 'number', placeholder: 'Enter member ID' },
     { id: 1, label: 'Name', name: 'name', type: 'text', placeholder: 'Enter name' },
-    { id: 2, label: 'Email Address', name: 'email', type: 'email', placeholder: 'Enter email address' },
+    { id: 2, label: 'Email Address (optional)', name: 'email', type: 'email', placeholder: 'Enter email address' },
     { id: 3, label: 'Mobile Number', name: 'mobile_number', type: 'tel', placeholder: 'Enter mobile number' },
 ];
 
@@ -33,7 +33,6 @@ export default function EditMember({ member }) {
 
     const isDisabled = !data.member_id
         || !data.name
-        || !data.email
         || !data.mobile_number
         || !data.address
 

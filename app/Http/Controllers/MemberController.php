@@ -40,7 +40,7 @@ class MemberController extends Controller
             $data = $request->validate([
                 'member_id' => 'required|string|unique:members,member_id',
                 'name' => 'required|string|max:255',
-                'email' => 'required|email|unique:members,email',
+                'email' => 'nullable|email|unique:members,email',
                 'mobile_number' => 'required|string|unique:members,mobile_number',
                 'address' => 'required|string',
             ]);
@@ -58,7 +58,7 @@ class MemberController extends Controller
 
         } catch (ValidationException $e) {
             // Handle validation errors
-            return redirect()->back()->with('error', 'Validation Error');
+            return redirect()->back()->with('error', $e->validator->errors()->first());
         } catch (QueryException $e) {
             // Handle database insert errors
             return redirect()->back()->with('error', 'Database Error');
@@ -92,7 +92,7 @@ class MemberController extends Controller
             $data = $request->validate([
                 'member_id' => ['required', 'integer', 'unique:members,member_id,' . $member->id],
                 'name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'email', 'unique:members,email,' . $member->id],
+                'email' => ['nullable', 'email', 'unique:members,email,' . $member->id],
                 'mobile_number' => ['required', 'string', 'unique:members,mobile_number,' . $member->id],
                 'address' => ['required', 'string'],
             ]);
@@ -104,7 +104,7 @@ class MemberController extends Controller
 
         } catch (ValidationException $e) {
             // Handle validation errors
-            return redirect()->back()->with('error', 'Validation Error');
+            return redirect()->back()->with('error', $e->validator->errors()->first());
         } catch (QueryException $e) {
             // Handle database update errors
             return redirect()->back()->with('error', 'Database Error');

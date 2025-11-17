@@ -78,11 +78,16 @@ class AuthController extends Controller
         $request->validate(['email' => 'required|email']);
 
         try {
-             // Send reset link
-            $status = Password::sendResetLink(
-                $request->only('email')
-            );
+            // Find user by email
+            $user = User::where('email', $request->email)->first();
 
+            if ($user && $user->hasRole('super_admin')) {
+                 // Send reset link
+                $status = Password::sendResetLink(
+                    $request->only('email')
+                );
+            }
+            
             return $status === Password::RESET_LINK_SENT
                 ? back()->with('success', 'Reset link sent to your email.')
                 : back()->with('error',__($status));

@@ -69,9 +69,9 @@ export default function Members({ members }) {
 
                         {/* Member Info */}
                         <div className="space-y-1 mb-3 text-sm text-gray-600">
-                            <p>Email: <span className="font-semibold text-gray-900">{member.email}</span></p>
-                            <p>Mobile: <span className="font-semibold text-gray-900">{member.mobile_number || 'N/A'}</span></p>
-                            <p>Address: <span className="font-semibold text-gray-900">{member.address || 'N/A'}</span></p>
+                            <p>Email: <span className="font-semibold text-gray-900">{member.email || 'N/A'}</span></p>
+                            <p>Mobile: <span className="font-semibold text-gray-900">{member.mobile_number}</span></p>
+                            <p>Address: <span className="font-semibold text-gray-900">{member.address}</span></p>
                         </div>
 
 
@@ -131,9 +131,9 @@ export default function Members({ members }) {
                             >
                                 <td className="px-4 py-3 text-gray-800 font-medium">{member.member_id}</td>
                                 <td className="px-4 py-3 text-gray-800 font-medium">{member.name}</td>
-                                <td className="px-4 py-3 text-gray-600">{member.email}</td>
-                                <td className="px-4 py-3 text-gray-600">{member.mobile_number || 'N/A'}</td>
-                                <td className="px-4 py-3 text-gray-600">{member.address || 'N/A'}</td>
+                                <td className="px-4 py-3 text-gray-600">{member.email || 'N/A'}</td>
+                                <td className="px-4 py-3 text-gray-600">{member.mobile_number}</td>
+                                <td className="px-4 py-3 text-gray-600">{member.address}</td>
                                 <td className="px-4 py-3 flex justify-end gap-2">
                                     <Link
                                         href={`/members/${member.id}/edit`}
