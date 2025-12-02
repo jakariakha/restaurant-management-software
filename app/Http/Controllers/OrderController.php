@@ -67,8 +67,6 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         try {
-            $createdBy = auth()->id();
-
             // Validate request
             $validatedData = $request->validate([
                 'customer_mobile' => 'nullable|string|min:11|max:11',
@@ -83,7 +81,12 @@ class OrderController extends Controller
             $order = DB::transaction(function () use ($validatedData) {
                 // Preload all item prices to avoid N+1 query
                 $itemIds = collect($validatedData['items'])->pluck('id');
-                $items = Item::whereIn('id', $itemIds)->get(['id', 'selling_price', 'cost_price', 'quantity'])->keyBy('id');
+
+                // Lock the selected items for update to prevent race conditions
+                $items = Item::whereIn('id', $itemIds)
+                            ->lockForUpdate()
+                            ->get(['id', 'selling_price', 'cost_price', 'quantity'])
+                            ->keyBy('id');
 
                 // Create order first (total will be calculated later)
                 $order = Order::create([
@@ -105,7 +108,7 @@ class OrderController extends Controller
 
                     // Update item stock
                     if ($items[$item['id']]->quantity < $quantity) {
-                        throw new \Exception;
+                        throw new \Exception("Insufficient stock for item ID {$item['id']}");
                     }
 
                     $items[$item['id']]->decrement('quantity', $quantity);
