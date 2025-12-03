@@ -12,12 +12,4 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
-    server: {
-    host: '192.168.1.4',
-    port: 5173,
-    cors: true, // ✅ allow CORS for all origins
-    hmr: {
-      host: '192.168.1.4',
-    },
-  },
 });
